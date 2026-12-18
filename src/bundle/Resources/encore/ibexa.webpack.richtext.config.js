@@ -20,10 +20,10 @@ module.exports = (Encore) => {
     Encore.addAliases({
         '@ckeditor': path.resolve('./public/bundles/ibexaadminuiassets/vendors/@ckeditor'),
         ckeditor5: path.resolve('./public/bundles/ibexaadminuiassets/vendors/ckeditor5'),
-        '@fieldtype-richtext': path.resolve('./vendor/ibexa/fieldtype-richtext'),
-        '@ibexa-admin-ui': path.resolve('./vendor/ibexa/admin-ui'),
-        '@ibexa-admin-ui-assets': path.resolve('./vendor/ibexa/admin-ui-assets'),
-        '@ids-assets': path.resolve('./vendor/ibexa/admin-ui-assets/src/bundle/Resources/public/vendors/ids-assets/dist'),
+        '@fieldtype-richtext': path.resolve('./vendor/se7enxweb/fieldtype-richtext'),
+        '@ibexa-admin-ui': path.resolve('./vendor/se7enxweb/admin-ui'),
+        '@ibexa-admin-ui-assets': path.resolve('./vendor/se7enxweb/admin-ui-assets'),
+        '@ids-assets': path.resolve('./vendor/se7enxweb/admin-ui-assets/src/bundle/Resources/public/vendors/ids-assets/dist'),
     });
 
     Encore.addEntry('ibexa-richtext-onlineeditor-js', [
