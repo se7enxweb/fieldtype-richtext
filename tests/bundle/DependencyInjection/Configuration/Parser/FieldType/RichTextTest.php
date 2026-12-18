@@ -111,7 +111,7 @@ class RichTextTest extends AbstractParserTestCase
             'fieldtypes.ibexa_richtext.output_custom_xsl',
             [
                 0 => [
-                    'path' => '%kernel.project_dir%/vendor/ibexa/fieldtype-richtext/src/bundle/Resources/richtext/stylesheets/docbook/xhtml5/output/core.xsl',
+                    'path' => '%kernel.project_dir%/vendor/se7enxweb/fieldtype-richtext/src/bundle/Resources/richtext/stylesheets/docbook/xhtml5/output/core.xsl',
                     'priority' => 0,
                 ],
             ],
