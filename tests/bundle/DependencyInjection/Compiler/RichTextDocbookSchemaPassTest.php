@@ -71,7 +71,7 @@ final class RichTextDocbookSchemaPassTest extends TestCase
         self::assertFileExists($combinedSchemaPath);
 
         $content = (string)file_get_contents($combinedSchemaPath);
-        $expectedBaseHref = $projectDir . '/vendor/se7enxweb/fieldtype-richtext/src/bundle/Resources/richtext/schemas/docbook/ezpublish.rng';
+        $expectedBaseHref = $projectDir . '/vendor/ibexa/fieldtype-richtext/src/bundle/Resources/richtext/schemas/docbook/ezpublish.rng';
         self::assertStringContainsString('<include href="' . $expectedBaseHref . '">', $content);
         self::assertStringContainsString('<include href="' . $fragmentPath . '"/>', $content);
         self::assertStringContainsString('ez.extension.blocks', $content);
@@ -142,7 +142,7 @@ final class RichTextDocbookSchemaPassTest extends TestCase
 
     private function createBaseSchema(string $projectDir): void
     {
-        $baseSchemaDir = $projectDir . '/vendor/se7enxweb/fieldtype-richtext/src/bundle/Resources/richtext/schemas/docbook';
+        $baseSchemaDir = $projectDir . '/vendor/ibexa/fieldtype-richtext/src/bundle/Resources/richtext/schemas/docbook';
         mkdir($baseSchemaDir, 0700, true);
         file_put_contents($baseSchemaDir . '/ezpublish.rng', '<grammar/>');
     }
