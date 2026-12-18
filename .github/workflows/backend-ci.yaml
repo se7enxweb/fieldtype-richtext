@@ -186,6 +186,7 @@ jobs:
                     DATABASE: "mysql://mysql:mysql@127.0.0.1:${{ job.services.mysql.ports[3306] }}/testdb"
 
     solr-integration:
+        if: github.repository_owner == 'ibexa'
         name: "Solr integration tests"
         runs-on: ubuntu-26.04
         timeout-minutes: 10
