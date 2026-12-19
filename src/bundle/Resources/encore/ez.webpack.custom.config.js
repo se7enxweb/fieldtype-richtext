@@ -17,8 +17,8 @@ Encore.addEntry('ibexa-richtext-onlineeditor-js', [path.resolve(__dirname, '../p
 
 Encore.addAliases({
     '@ckeditor': path.resolve('./public/bundles/ibexaadminuiassets/vendors/@ckeditor'),
-    '@fieldtype-richtext': path.resolve('./vendor/ibexa/fieldtype-richtext'),
-    '@ibexa-admin-ui': path.resolve('./vendor/ibexa/admin-ui'),
+    '@fieldtype-richtext': path.resolve('./vendor/se7enxweb/fieldtype-richtext'),
+    '@ibexa-admin-ui': path.resolve('./vendor/se7enxweb/admin-ui'),
 });
 
 const customConfig = Encore.getWebpackConfig();
