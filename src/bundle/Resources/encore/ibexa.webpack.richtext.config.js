@@ -23,10 +23,10 @@ module.exports = (Encore) => {
         ckeditor5: path.resolve('./public/bundles/ibexaadminuiassets/vendors/ckeditor5'),
         '@fieldtype-richtext': fs.existsSync('./vendor/se7enxweb/fieldtype-richtext')
             ? path.resolve('./vendor/se7enxweb/fieldtype-richtext')
-            : path.resolve('./vendor/ibexa/fieldtype-richtext'),
+            : path.resolve('./vendor/se7enxweb/fieldtype-richtext'),
         '@ibexa-admin-ui': fs.existsSync('./vendor/se7enxweb/admin-ui')
             ? path.resolve('./vendor/se7enxweb/admin-ui')
-            : path.resolve('./vendor/ibexa/admin-ui'),
+            : path.resolve('./vendor/se7enxweb/admin-ui'),
     });
 
     Encore.addEntry('ibexa-richtext-onlineeditor-js', [
