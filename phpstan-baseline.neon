@@ -331,13 +331,13 @@ parameters:
 			path: src/lib/Configuration/Provider/CKEditor.php
 
 		-
-			message: '#^Method Ibexa\\FieldTypeRichText\\Configuration\\Provider\\CKEditor\:\:filterButtons\(\) has parameter \$buttons with no value type specified in iterable type array\.$#'
+			message: '#^Method Ibexa\\FieldTypeRichText\\Configuration\\Provider\\CKEditor\:\:filterButtonsByGroups\(\) has parameter \$groupsConfiguration with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/lib/Configuration/Provider/CKEditor.php
 
 		-
-			message: '#^Method Ibexa\\FieldTypeRichText\\Configuration\\Provider\\CKEditor\:\:filterButtonsByGroups\(\) has parameter \$groupsConfiguration with no value type specified in iterable type array\.$#'
+			message: '#^Method Ibexa\\FieldTypeRichText\\Configuration\\Provider\\CKEditor\:\:filterButtons\(\) has parameter \$buttons with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/lib/Configuration/Provider/CKEditor.php
@@ -667,12 +667,6 @@ parameters:
 			path: src/lib/FieldType/RichText/Value.php
 
 		-
-			message: '#^Class Ibexa\\FieldTypeRichText\\Form\\DataTransformer\\RichTextTransformer implements generic interface Symfony\\Component\\Form\\DataTransformerInterface but does not specify its types\: T, R$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/lib/Form/DataTransformer/RichTextTransformer.php
-
-		-
 			message: '#^Method Ibexa\\FieldTypeRichText\\Form\\DataTransformer\\RichTextTransformer\:\:reverseTransform\(\) should return string but returns string\|false\.$#'
 			identifier: return.type
 			count: 1
@@ -683,12 +677,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: src/lib/Form/DataTransformer/RichTextTransformer.php
-
-		-
-			message: '#^Class Ibexa\\FieldTypeRichText\\Form\\DataTransformer\\RichTextValueTransformer implements generic interface Symfony\\Component\\Form\\DataTransformerInterface but does not specify its types\: T, R$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/lib/Form/DataTransformer/RichTextValueTransformer.php
 
 		-
 			message: '#^Method Ibexa\\FieldTypeRichText\\Form\\DataTransformer\\RichTextValueTransformer\:\:transform\(\) should return string but returns string\|false\.$#'
@@ -1249,12 +1237,6 @@ parameters:
 			path: src/lib/RichText/Renderer.php
 
 		-
-			message: '#^Method Ibexa\\FieldTypeRichText\\RichText\\Renderer\:\:render\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/lib/RichText/Renderer.php
-
-		-
 			message: '#^Method Ibexa\\FieldTypeRichText\\RichText\\Renderer\:\:renderContentEmbed\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1288,6 +1270,12 @@ parameters:
 			message: '#^Method Ibexa\\FieldTypeRichText\\RichText\\Renderer\:\:renderTemplate\(\) should return string but returns null\.$#'
 			identifier: return.type
 			count: 2
+			path: src/lib/RichText/Renderer.php
+
+		-
+			message: '#^Method Ibexa\\FieldTypeRichText\\RichText\\Renderer\:\:render\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
 			path: src/lib/RichText/Renderer.php
 
 		-
@@ -2077,14 +2065,14 @@ parameters:
 			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:providerForTestStoreFieldData\(\) has no return type specified\.$#'
-			identifier: missingType.return
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:providerForTestStoreFieldDataThrowsNotFoundException\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:providerForTestStoreFieldDataThrowsNotFoundException\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:providerForTestStoreFieldData\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
 			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
 
@@ -2108,6 +2096,42 @@ parameters:
 
 		-
 			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testGetFieldData\(\) has parameter \$xmlString with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
+
+		-
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$contentIds with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
+
+		-
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$insertLinks with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
+
+		-
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$linkIds with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
+
+		-
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$linkUrls with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
+
+		-
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$remoteIds with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
+
+		-
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$xmlString with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
@@ -2156,42 +2180,6 @@ parameters:
 
 		-
 			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldData\(\) has parameter \$xmlString with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
-
-		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$contentIds with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
-
-		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$insertLinks with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
-
-		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$linkIds with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
-
-		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$linkUrls with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
-
-		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$remoteIds with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
-
-		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorageTest\:\:testStoreFieldDataThrowsNotFoundException\(\) has parameter \$xmlString with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: tests/lib/FieldType/RichText/RichTextStorageTest.php
@@ -2749,12 +2737,6 @@ parameters:
 			path: tests/lib/RichText/Converter/Render/TemplateTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\Converter\\Render\\TemplateTest\:\:getConverter\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: tests/lib/RichText/Converter/Render/TemplateTest.php
-
-		-
 			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\Converter\\Render\\TemplateTest\:\:getConverterMock\(\) has invalid return type Ibexa\\FieldTypeRichText\\RichText\\Converter\.$#'
 			identifier: class.notFound
 			count: 1
@@ -2763,6 +2745,12 @@ parameters:
 		-
 			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\Converter\\Render\\TemplateTest\:\:getConverterMock\(\) should return Ibexa\\FieldTypeRichText\\RichText\\Converter&PHPUnit\\Framework\\MockObject\\MockObject but returns Ibexa\\Contracts\\FieldTypeRichText\\RichText\\Converter&PHPUnit\\Framework\\MockObject\\MockObject\.$#'
 			identifier: return.type
+			count: 1
+			path: tests/lib/RichText/Converter/Render/TemplateTest.php
+
+		-
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\Converter\\Render\\TemplateTest\:\:getConverter\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
 			path: tests/lib/RichText/Converter/Render/TemplateTest.php
 
@@ -3169,13 +3157,13 @@ parameters:
 			path: tests/lib/RichText/Normalizer/DocumentTypeDefinitionTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\Normalizer\\DocumentTypeDefinitionTest\:\:testAccept\(\) has no return type specified\.$#'
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\Normalizer\\DocumentTypeDefinitionTest\:\:testAcceptNoXmlDeclaration\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: tests/lib/RichText/Normalizer/DocumentTypeDefinitionTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\Normalizer\\DocumentTypeDefinitionTest\:\:testAcceptNoXmlDeclaration\(\) has no return type specified\.$#'
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\Normalizer\\DocumentTypeDefinitionTest\:\:testAccept\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: tests/lib/RichText/Normalizer/DocumentTypeDefinitionTest.php
@@ -3253,12 +3241,6 @@ parameters:
 			path: tests/lib/RichText/RendererTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderContentEmbed\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: tests/lib/RichText/RendererTest.php
-
-		-
 			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderContentEmbedAccessDenied\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -3296,6 +3278,12 @@ parameters:
 
 		-
 			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderContentEmbedTrashed\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/lib/RichText/RendererTest.php
+
+		-
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderContentEmbed\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: tests/lib/RichText/RendererTest.php
@@ -3343,12 +3331,6 @@ parameters:
 			path: tests/lib/RichText/RendererTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderLocationEmbed\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: tests/lib/RichText/RendererTest.php
-
-		-
 			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderLocationEmbedAccessDenied\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -3380,6 +3362,12 @@ parameters:
 
 		-
 			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderLocationEmbedThrowsException\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/lib/RichText/RendererTest.php
+
+		-
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderLocationEmbed\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: tests/lib/RichText/RendererTest.php
@@ -3429,12 +3417,6 @@ parameters:
 		-
 			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderLocationWithTemplate\(\) has parameter \$templateEngineTemplate with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: tests/lib/RichText/RendererTest.php
-
-		-
-			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderTag\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: tests/lib/RichText/RendererTest.php
 
@@ -3489,6 +3471,12 @@ parameters:
 		-
 			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderTagWithTemplate\(\) has parameter \$templateEngineTemplate with no type specified\.$#'
 			identifier: missingType.parameter
+			count: 1
+			path: tests/lib/RichText/RendererTest.php
+
+		-
+			message: '#^Method Ibexa\\Tests\\FieldTypeRichText\\RichText\\RendererTest\:\:testRenderTag\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
 			path: tests/lib/RichText/RendererTest.php
 
@@ -3559,13 +3547,13 @@ parameters:
 			path: tests/lib/RichText/Validator/InternalLinkValidatorTest.php
 
 		-
-			message: '#^Call to method validate\(\) on an unknown class Ibexa\\FieldTypeRichText\\FieldType\\RichText\\InternalLinkValidator\.$#'
+			message: '#^Call to method validateDocument\(\) on an unknown class Ibexa\\FieldTypeRichText\\FieldType\\RichText\\InternalLinkValidator\.$#'
 			identifier: class.notFound
 			count: 7
 			path: tests/lib/RichText/Validator/InternalLinkValidatorTest.php
 
 		-
-			message: '#^Call to method validateDocument\(\) on an unknown class Ibexa\\FieldTypeRichText\\FieldType\\RichText\\InternalLinkValidator\.$#'
+			message: '#^Call to method validate\(\) on an unknown class Ibexa\\FieldTypeRichText\\FieldType\\RichText\\InternalLinkValidator\.$#'
 			identifier: class.notFound
 			count: 7
 			path: tests/lib/RichText/Validator/InternalLinkValidatorTest.php
@@ -3785,3 +3773,4 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: tests/lib/Validator/Constraints/RichTextValidatorTest.php
+
