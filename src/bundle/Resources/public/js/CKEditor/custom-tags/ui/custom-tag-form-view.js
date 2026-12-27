@@ -91,7 +91,7 @@ class IbexaCustomTagFormView extends View {
     setChoiceValue(attributeView, value) {
         attributeView.fieldView.element.value = value;
         attributeView.fieldView.buttonView.set({
-            label: value,
+            label: attributeView.choicesLabel?.[value] ?? value,
             withText: true,
         });
         attributeView.set('isEmpty', !value);
@@ -218,6 +218,7 @@ class IbexaCustomTagFormView extends View {
         const itemsList = new Collection();
 
         labeledDropdown.label = config.label;
+        labeledDropdown.choicesLabel = config.choicesLabel || {};
 
         config.choices.forEach((choice) => {
             itemsList.add({
