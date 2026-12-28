@@ -8,3 +8,10 @@ services:
         arguments:
             - '@Ibexa\Core\FieldType\Url\UrlStorage\Gateway\DoctrineStorage'
             - '@ibexa.api.storage_engine.legacy.connection'
+
+    Ibexa\FieldTypeRichText\FieldType\RichText\RichTextStorage\Gateway\MongoDbStorage:
+        arguments:
+            - '@Ibexa\Core\FieldType\Url\UrlStorage\Gateway\DoctrineStorage'
+            - '@Ibexa\Core\Persistence\Legacy\MongoDb\Storage'
+        tags:
+            - { name: ibexa.mongodb.replaces, service: 'Ibexa\FieldTypeRichText\FieldType\RichText\RichTextStorage\Gateway\DoctrineStorage' }
