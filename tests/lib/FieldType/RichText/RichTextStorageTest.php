@@ -387,7 +387,7 @@ class RichTextStorageTest extends TestCase
         $versionInfo = new VersionInfo(['versionNo' => 42, 'contentInfo' => new ContentInfo(['id' => 1])]);
         $field = new Field(['id' => 12, 'languageCode' => 'eng-GB', 'value' => new FieldValue(['data' => $text])]);
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->once())->method('warning')->with(
+        $logger->expects(self::once())->method('warning')->with(
             'RichText XML document cannot be read',
             self::callback(static function (array $context) use ($text): bool {
                 self::assertStringNotContainsString('second', implode('', $context['errors']));
@@ -402,7 +402,7 @@ class RichTextStorageTest extends TestCase
             })
         );
         $gateway = $this->getGatewayMock();
-        $gateway->expects($this->never())->method('unlinkUrl');
+        $gateway->expects(self::never())->method('unlinkUrl');
 
         (new RichTextStorage($gateway, $logger))->getFieldData($versionInfo, $field);
         self::assertSame($text, $field->value->data);
