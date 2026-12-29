@@ -77,7 +77,12 @@ class Type extends FieldType implements TranslationContainerInterface
         string $languageCode
     ): string {
         $result = null;
-        if ($section = $value->xml->documentElement->firstChild) {
+        $root = $value->xml->documentElement;
+        if ($root === null) {
+            return '';
+        }
+
+        if ($section = $root->firstChild) {
             $textDom = $section->firstChild;
 
             if ($textDom && $textDom->hasChildNodes()) {
@@ -88,7 +93,7 @@ class Type extends FieldType implements TranslationContainerInterface
         }
 
         if ($result === null) {
-            $result = $value->xml->documentElement->textContent;
+            $result = $root->textContent;
         }
 
         return trim(preg_replace(['/\n/', '/\s\s+/'], ' ', $result));
@@ -118,7 +123,11 @@ class Type extends FieldType implements TranslationContainerInterface
             return true;
         }
 
-        return !$value->xml->documentElement->hasChildNodes();
+        // A text that cannot be read is not empty: a required field can be saved with it. A document without an element
+        // is not empty either: validate() refuses it, so it cannot replace a text.
+        return $value->getUnreadableText() === null
+            && $value->xml->documentElement !== null
+            && !$value->xml->documentElement->hasChildNodes();
     }
 
     /**
@@ -177,6 +186,22 @@ class Type extends FieldType implements TranslationContainerInterface
         FieldDefinition $fieldDefinition,
         SPIValue $value
     ) {
+        if ($value->getUnreadableText() !== null) {
+            // The stored text is carried over unchanged
+            return [];
+        }
+
+        if ($value->xml->documentElement === null) {
+            return [
+                new ValidationError(
+                    'The new text of the field "%field%" is no valid XML. The stored text was kept.',
+                    null,
+                    ['%field%' => $fieldDefinition->getName() ?? $fieldDefinition->getIdentifier()],
+                    'xml'
+                ),
+            ];
+        }
+
         return array_map(static function ($error) {
             return new ValidationError(
                 /** @Ignore */
@@ -223,13 +248,44 @@ class Type extends FieldType implements TranslationContainerInterface
     /**
      * Converts a $Value to a hash.
      *
+     * A text that cannot be read is given in a form that fits into XML and JSON, and that fromHash() refuses.
+     *
      * @param Value $value
      *
      * @return mixed
      */
     public function toHash(SPIValue $value)
     {
-        return ['xml' => (string)$value];
+        $unreadableText = $value->getUnreadableText();
+
+        return ['xml' => $unreadableText === null ? (string)$value : $this->escapeUnreadableText($unreadableText)];
+    }
+
+    /**
+     * Writes what XML does not allow as character references. XML does not allow these references either, so nobody can
+     * save the text by sending it back.
+     */
+    private function escapeUnreadableText(string $text): string
+    {
+        if (preg_match('//u', $text) !== 1) {
+            // Bytes that are not UTF-8 become DC80 to DCFF, which are no characters
+            $text = (string)preg_replace_callback(
+                '/[\x00-\x7F]++|[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}'
+                . '|\xED[\x80-\x9F][\x80-\xBF]|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}'
+                . '|\xF4[\x80-\x8F][\x80-\xBF]{2}|([\x80-\xFF])/',
+                static fn (array $match): string => isset($match[1]) ? sprintf('&#xDC%02X;', ord($match[1])) : $match[0],
+                $text
+            );
+        }
+
+        $text = (string)preg_replace_callback(
+            '/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u',
+            static fn (array $match): string => sprintf('&#x%X;', mb_ord($match[0], 'UTF-8')),
+            $text
+        );
+
+        // In a CDATA section or a comment a reference is plain text
+        return $this->domDocumentLoader->loadXML($text)->documentElement === null ? $text : $text . '&#x0;';
     }
 
     /**
@@ -246,7 +302,15 @@ class Type extends FieldType implements TranslationContainerInterface
             return new Value();
         }
 
-        return new Value($this->domDocumentLoader->loadXML($fieldValue->data));
+        $document = $this->domDocumentLoader->loadXML($fieldValue->data);
+        if ($document->documentElement !== null) {
+            return new Value($document);
+        }
+
+        // Earlier versions stored an XML declaration without a document, it holds no text
+        return preg_match('~^\s*(<\?xml[^>]*\?>)?\s*$~D', $fieldValue->data) === 1
+            ? new Value()
+            : Value::fromUnreadableText($fieldValue->data);
     }
 
     /**
@@ -258,7 +322,7 @@ class Type extends FieldType implements TranslationContainerInterface
     {
         return new FieldValue(
             [
-                'data' => $value->xml->saveXML(),
+                'data' => $value->getUnreadableText() ?? $value->xml->saveXML(),
                 'externalData' => null,
                 'sortKey' => $this->getSortInfo($value),
             ]

@@ -29,6 +29,11 @@ class ProgramListing implements Converter
      */
     public function convert(DOMDocument $document)
     {
+        // A text that could not be read has no element; the field type refuses it by the name of the field
+        if ($document->documentElement === null) {
+            return $document;
+        }
+
         $xpath = new DOMXPath($document);
         $xpathExpression = '//ns:pre';
         $ns = $document->documentElement->namespaceURI;

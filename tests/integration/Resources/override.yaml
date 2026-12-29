@@ -3,3 +3,12 @@ parameters:
     ibexa.field_type.richtext.validator.docbook.resources:
         - '%ibexa.field_type.richtext.resources%/schemas/docbook/ezpublish.rng'
         - '%ibexa.field_type.richtext.resources%/schemas/docbook/docbook.iso.sch.xsl'
+    # The tests run in the directory of the package itself, not in vendor/
+    ibexa.site_access.config.default.fieldtypes.ezrichtext.output_custom_xsl:
+        -
+            path: '%kernel.project_dir%/src/bundle/Resources/richtext/stylesheets/docbook/xhtml5/output/core.xsl'
+            priority: 0
+    ibexa.site_access.config.default.fieldtypes.ezrichtext.edit_custom_xsl:
+        -
+            path: '%kernel.project_dir%/src/bundle/Resources/richtext/stylesheets/docbook/xhtml5/edit/core.xsl'
+            priority: 0

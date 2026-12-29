@@ -633,7 +633,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Ibexa\\Contracts\\Core\\FieldType\\Value\:\:\$xml\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: src/lib/FieldType/RichText/Type.php
 
 		-
@@ -807,12 +807,6 @@ parameters:
 		-
 			message: '#^Argument of an invalid type DOMNodeList\<DOMNameSpaceNode\|DOMNode\>\|false supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
-			count: 1
-			path: src/lib/RichText/Converter/ProgramListing.php
-
-		-
-			message: '#^Cannot access property \$namespaceURI on DOMElement\|null\.$#'
-			identifier: property.nonObject
 			count: 1
 			path: src/lib/RichText/Converter/ProgramListing.php
 
