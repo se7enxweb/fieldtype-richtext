@@ -166,7 +166,7 @@ final class LiteralTextTest extends TestCase
         string $content,
         string $text
     ): void {
-        $renderer = $this->createStub(RendererInterface::class);
+        $renderer = self::createStub(RendererInterface::class);
         foreach (['renderTemplate', 'renderContentEmbed', 'renderLocationEmbed'] as $method) {
             $renderer->method($method)->willReturn('<b>rendered</b>');
         }
