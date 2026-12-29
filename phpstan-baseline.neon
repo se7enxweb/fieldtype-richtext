@@ -331,12 +331,6 @@ parameters:
 			path: src/lib/RichText/Converter/ProgramListing.php
 
 		-
-			message: '#^Cannot access property \$namespaceURI on DOMElement\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/lib/RichText/Converter/ProgramListing.php
-
-		-
 			message: '#^Parameter \#2 \$namespace of method DOMXPath\:\:registerNamespace\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
