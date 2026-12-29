@@ -389,7 +389,7 @@ class RichTextStorageTest extends TestCase
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('warning')->with(
             'RichText XML document cannot be read',
-            self::callback(static function (array $context) use ($text): bool {
+            self::callback(static function (array $context): bool {
                 self::assertStringNotContainsString('second', implode('', $context['errors']));
                 unset($context['errors']);
 
