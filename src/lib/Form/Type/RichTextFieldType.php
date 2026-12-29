@@ -55,7 +55,8 @@ class RichTextFieldType extends AbstractType
     ) {
         $builder->addModelTransformer(new RichTextValueTransformer(
             $this->fieldTypeService->getFieldType('ezrichtext'),
-            $this->docbookToXhtml5EditConverter
+            $this->docbookToXhtml5EditConverter,
+            is_string($options['label'] ?? null) ? $options['label'] : $builder->getName()
         ));
     }
 }
