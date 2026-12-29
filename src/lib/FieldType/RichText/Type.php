@@ -104,8 +104,9 @@ class Type extends FieldType implements TranslationContainerInterface
             return true;
         }
 
-        // A text that cannot be read is not empty: a required field can be saved with it
-        return $value->getUnreadableText() === null && !$value->xml->documentElement?->hasChildNodes();
+        // A text that cannot be read is not empty: a required field can be saved with it. A document without an element
+        // is not empty either: validate() refuses it, so it cannot replace a text.
+        return $value->getUnreadableText() === null && $value->xml->documentElement?->hasChildNodes() === false;
     }
 
     /**
@@ -165,6 +166,17 @@ class Type extends FieldType implements TranslationContainerInterface
         if ($value->getUnreadableText() !== null) {
             // The stored text is carried over unchanged
             return [];
+        }
+
+        if ($value->xml->documentElement === null) {
+            return [
+                new ValidationError(
+                    'The new text of the field "%field%" is no valid XML. The stored text was kept.',
+                    null,
+                    ['%field%' => $fieldDefinition->getName() ?? $fieldDefinition->getIdentifier()],
+                    'xml'
+                ),
+            ];
         }
 
         return array_map(static function (string $error): ValidationError {

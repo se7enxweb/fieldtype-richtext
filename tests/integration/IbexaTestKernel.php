@@ -22,6 +22,7 @@ use Ibexa\Bundle\Translations\IbexaTranslationsBundle;
 use Ibexa\Bundle\TwigComponents\IbexaTwigComponentsBundle;
 use Ibexa\Bundle\User\IbexaUserBundle;
 use Ibexa\Contracts\FieldTypeRichText\Persistence\Legacy\MigrateRichTextNamespaces\GatewayInterface;
+use Ibexa\Contracts\FieldTypeRichText\RichText\Converter;
 use Ibexa\Contracts\Test\Core\IbexaTestKernel as BaseIbexaTestKernel;
 use Ibexa\Core\Persistence\Cache\Identifier\CacheIdentifierGeneratorInterface;
 use Ibexa\Rest\Output\FieldTypeSerializer;
@@ -86,6 +87,8 @@ final class IbexaTestKernel extends BaseIbexaTestKernel
         yield 'ibexa.cache_pool' => TagAwareAdapterInterface::class;
 
         yield 'form.factory' => FormFactoryInterface::class;
+
+        yield 'ibexa.richtext.converter.input.xhtml5' => Converter::class;
     }
 
     public function registerContainerConfiguration(LoaderInterface $loader): void

@@ -10,12 +10,14 @@ namespace Ibexa\Tests\Integration\FieldTypeRichText;
 
 use DOMDocument;
 use DOMXPath;
+use Ibexa\Contracts\Core\Repository\Exceptions\ContentFieldValidationException;
 use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
 use Ibexa\Contracts\Core\Repository\FieldType;
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
 use Ibexa\Contracts\Core\Test\IbexaKernelTestCase;
+use Ibexa\Contracts\FieldTypeRichText\RichText\Converter;
 use Ibexa\Contracts\Rest\Output\Generator;
 use Ibexa\FieldTypeRichText\FieldType\RichText\Value;
 use Ibexa\FieldTypeRichText\Form\Type\RichTextFieldType;
@@ -191,17 +193,65 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
         }
     }
 
-    public function testDocumentWithoutAnElementIsEmpty(): void
+    public function testDocumentWithoutAnElementIsRefusedByName(): void
     {
-        $content = $this->createContentWithUnreadableText('<section>first');
+        $content = $this->createContentWithUnreadableText(self::READABLE);
 
-        $published = $this->publishChange(
-            $content,
-            ['title' => 'New title', 'contents' => new Value(new DOMDocument())],
-            self::LANGUAGE
-        );
+        try {
+            $this->publishChange($content, ['contents' => new Value(new DOMDocument())], self::LANGUAGE);
+            self::fail('The text was replaced');
+        } catch (ContentFieldValidationException $e) {
+            $errors = array_merge(...array_values($e->getFieldErrors()))[self::LANGUAGE] ?? [];
+            $error = is_array($errors) ? $errors[0] : $errors;
+            self::assertStringContainsString('"contents"', (string)$error->getTranslatableMessage());
+        }
+        self::assertSame(self::READABLE, $this->getStoredText($content->id, 2));
+    }
 
-        self::assertFalse($published->getFieldValue('contents')?->xml->documentElement?->hasChildNodes());
+    #[DataProvider('provideUnreadableTexts')]
+    public function testStringThroughTheApiIsRefused(string $text): void
+    {
+        $content = $this->createContentWithUnreadableText(self::READABLE);
+
+        try {
+            $this->publishChange($content, ['contents' => $text], self::LANGUAGE);
+            self::fail('The text was stored');
+        } catch (InvalidArgumentException) {
+            self::assertSame(self::READABLE, $this->getStoredText($content->id, 2));
+        }
+    }
+
+    #[DataProvider('provideInvalidHtml')]
+    public function testInvalidHtmlDoesNotReplaceTheText(string $html): void
+    {
+        $content = $this->createContentWithUnreadableText(self::READABLE);
+
+        // As the HTML input of GraphQL does it
+        $document = new DOMDocument();
+        $useInternalErrors = libxml_use_internal_errors(true);
+        $document->loadXML('<section xmlns="http://ibexa.co/namespaces/ezpublish5/xhtml5/edit">' . $html . '</section>');
+        libxml_clear_errors();
+        libxml_use_internal_errors($useInternalErrors);
+
+        try {
+            $converter = self::getServiceByClassName(Converter::class, 'ibexa.richtext.converter.input.xhtml5');
+            $this->publishChange($content, ['contents' => new Value($converter->convert($document))], self::LANGUAGE);
+            self::fail('The text was replaced');
+        } catch (InvalidArgumentException | ContentFieldValidationException) {
+            self::assertStringContainsString(
+                'readable',
+                (string)self::getContentService()->loadContent($content->id)->getFieldValue('contents')
+            );
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideInvalidHtml(): iterable
+    {
+        yield 'entity' => ['<p>new&nbsp;text</p>'];
+        yield 'open element' => ['<p>new<br>text</p>'];
     }
 
     public function testEditFormKeepsAnUntouchedText(): void
