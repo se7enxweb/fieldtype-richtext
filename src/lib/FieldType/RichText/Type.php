@@ -100,7 +100,8 @@ class Type extends FieldType implements TranslationContainerInterface
      */
     public function isEmptyValue(SPIValue $value): bool
     {
-        if ($value->xml === null) {
+        // A document that could not be read has no element
+        if ($value->xml === null || $value->xml->documentElement === null) {
             return true;
         }
 

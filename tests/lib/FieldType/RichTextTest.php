@@ -93,6 +93,18 @@ class RichTextTest extends TestCase
         );
     }
 
+    public function testIsEmptyValue(): void
+    {
+        $fieldType = $this->getFieldType();
+        $withContent = new DOMDocument();
+        $withContent->loadXML('<section xmlns="http://docbook.org/ns/docbook"><para>a</para></section>');
+
+        self::assertFalse($fieldType->isEmptyValue(new Value($withContent)));
+        self::assertTrue($fieldType->isEmptyValue($fieldType->getEmptyValue()));
+        // Text that is no XML leaves a document without an element
+        self::assertTrue($fieldType->isEmptyValue(new Value(new DOMDocument())));
+    }
+
     public function testSettingsSchema(): void
     {
         $fieldType = $this->getFieldType();
