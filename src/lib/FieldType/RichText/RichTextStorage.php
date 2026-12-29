@@ -63,6 +63,10 @@ class RichTextStorage extends GatewayBasedStorage
         /** @var string $xmlData */
         $xmlData = $field->value->data;
         $document = $this->domDocumentLoader->loadXML($xmlData, $this->getLogContext($versionInfo, $field));
+        if ($document->documentElement === null) {
+            // The text cannot be read. It stays as it is, and new versions and copies get it unchanged.
+            return false;
+        }
 
         $xpath = new DOMXPath($document);
         $xpath->registerNamespace('docbook', 'http://docbook.org/ns/docbook');
@@ -151,6 +155,10 @@ class RichTextStorage extends GatewayBasedStorage
         /** @var string $xmlData */
         $xmlData = $field->value->data;
         $document = $this->domDocumentLoader->loadXML($xmlData, $this->getLogContext($versionInfo, $field));
+        if ($document->documentElement === null) {
+            // The text cannot be read. It stays as it is, and new versions and copies get it unchanged.
+            return;
+        }
 
         $xpath = new DOMXPath($document);
         $xpath->registerNamespace('docbook', 'http://docbook.org/ns/docbook');
