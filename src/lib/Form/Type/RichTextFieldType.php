@@ -53,7 +53,8 @@ class RichTextFieldType extends AbstractType
     ): void {
         $builder->addModelTransformer(new RichTextValueTransformer(
             $this->fieldTypeService->getFieldType('ibexa_richtext'),
-            $this->docbookToXhtml5EditConverter
+            $this->docbookToXhtml5EditConverter,
+            is_string($options['label'] ?? null) ? $options['label'] : $builder->getName()
         ));
     }
 }

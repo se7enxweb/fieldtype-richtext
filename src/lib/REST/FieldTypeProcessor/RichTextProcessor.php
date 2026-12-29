@@ -34,6 +34,12 @@ class RichTextProcessor extends FieldTypeProcessor
     {
         $document = $this->domDocumentLoader->loadXML($outgoingValueHash['xml']);
 
+        if ($document->documentElement === null) {
+            $outgoingValueHash['xhtml5edit'] = '';
+
+            return $outgoingValueHash;
+        }
+
         $outgoingValueHash['xhtml5edit'] = $this->docbookToXhtml5EditConverter
             ->convert($document)
             ->saveXML();
