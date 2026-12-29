@@ -30,6 +30,7 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Notifier\NotifierInterface;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 use Symfony\WebpackEncoreBundle\WebpackEncoreBundle;
@@ -76,6 +77,8 @@ final class IbexaTestKernel extends BaseIbexaTestKernel
         yield from parent::getExposedServicesById();
 
         yield 'ibexa.cache_pool' => TagAwareAdapterInterface::class;
+
+        yield 'form.factory' => FormFactoryInterface::class;
     }
 
     public function registerContainerConfiguration(LoaderInterface $loader): void
