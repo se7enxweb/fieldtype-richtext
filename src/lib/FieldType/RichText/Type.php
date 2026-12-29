@@ -77,11 +77,12 @@ class Type extends FieldType implements TranslationContainerInterface
         string $languageCode
     ): string {
         $result = null;
-        if ($value->xml->documentElement === null) {
+        $root = $value->xml->documentElement;
+        if ($root === null) {
             return '';
         }
 
-        if ($section = $value->xml->documentElement->firstChild) {
+        if ($section = $root->firstChild) {
             $textDom = $section->firstChild;
 
             if ($textDom && $textDom->hasChildNodes()) {
@@ -92,7 +93,7 @@ class Type extends FieldType implements TranslationContainerInterface
         }
 
         if ($result === null) {
-            $result = $value->xml->documentElement->textContent;
+            $result = $root->textContent;
         }
 
         return trim(preg_replace(['/\n/', '/\s\s+/'], ' ', $result));
