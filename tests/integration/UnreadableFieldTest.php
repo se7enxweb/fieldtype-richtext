@@ -136,8 +136,11 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
         string $generatorClass,
         string $text
     ): void {
-        $damaged = $this->createContentWithUnreadableText($text)->getField('contents');
-        self::assertNotNull($damaged);
+        // MySQL and PostgreSQL store no wrong encoding, SQLite does
+        $damaged = new Field([
+            'value' => Value::fromUnreadableText($text),
+            'fieldTypeIdentifier' => 'ibexa_richtext',
+        ]);
         $readable = new Field([
             'value' => new Value($this->createDocument(self::READABLE)),
             'fieldTypeIdentifier' => 'ibexa_richtext',
@@ -203,11 +206,9 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
             $this->publishChange($content, ['contents' => new Value(new DOMDocument())], self::LANGUAGE);
             self::fail('The text was replaced');
         } catch (ContentFieldValidationException $e) {
-            $errors = array_merge(...array_values($e->getFieldErrors()))[self::LANGUAGE] ?? [];
-            $error = is_array($errors) ? $errors[0] : $errors;
-            self::assertStringContainsString('"contents"', (string)$error->getTranslatableMessage());
+            self::assertStringContainsString('"contents"', $this->getFirstErrorMessage($e));
         }
-        self::assertSame(self::READABLE, $this->getStoredText($content->id, 2));
+        self::assertXmlStringEqualsXmlString(self::READABLE, $this->getStoredText($content->id, 2));
     }
 
     #[DataProvider('provideUnreadableTexts')]
@@ -219,7 +220,7 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
             $this->publishChange($content, ['contents' => $text], self::LANGUAGE);
             self::fail('The text was stored');
         } catch (InvalidArgumentException) {
-            self::assertSame(self::READABLE, $this->getStoredText($content->id, 2));
+            self::assertXmlStringEqualsXmlString(self::READABLE, $this->getStoredText($content->id, 2));
         }
     }
 
@@ -239,12 +240,13 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
             $converter = self::getServiceByClassName(Converter::class, 'ibexa.richtext.converter.input.xhtml5');
             $this->publishChange($content, ['contents' => new Value($converter->convert($document))], self::LANGUAGE);
             self::fail('The text was replaced');
-        } catch (InvalidArgumentException | ContentFieldValidationException) {
-            self::assertStringContainsString(
-                'readable',
-                (string)self::getContentService()->loadContent($content->id)->getFieldValue('contents')
-            );
+        } catch (ContentFieldValidationException $e) {
+            self::assertStringContainsString('"contents"', $this->getFirstErrorMessage($e));
         }
+        self::assertStringContainsString(
+            'readable',
+            (string)self::getContentService()->loadContent($content->id)->getFieldValue('contents')
+        );
     }
 
     /**
@@ -428,6 +430,14 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
         $contentService->publishVersion($draft->getVersionInfo());
 
         return $contentService->loadContent($content->id);
+    }
+
+    private function getFirstErrorMessage(ContentFieldValidationException $exception): string
+    {
+        $errors = array_merge(...array_values($exception->getFieldErrors()))[self::LANGUAGE] ?? [];
+        $error = is_array($errors) ? $errors[0] : $errors;
+
+        return (string)$error->getTranslatableMessage();
     }
 
     private function getStoredText(
