@@ -399,8 +399,12 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
      */
     private function createForm(mixed $value): FormInterface
     {
-        return self::getServiceByClassName(FormFactoryInterface::class, 'form.factory')
-            ->create(RichTextFieldType::class, $value, ['label' => 'Body']);
+        // The edit form of the content sets the value after the field was created
+        $form = self::getServiceByClassName(FormFactoryInterface::class, 'form.factory')
+            ->create(RichTextFieldType::class, null, ['label' => 'Body']);
+        $form->setData($value);
+
+        return $form;
     }
 
     /**
