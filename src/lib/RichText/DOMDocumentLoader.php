@@ -42,7 +42,9 @@ final class DOMDocumentLoader implements DOMDocumentLoaderInterface
 
         if (!empty($errors)) {
             $this->logger->warning(
-                'RichText XML document loaded with libxml errors',
+                $document->documentElement === null
+                    ? 'RichText XML document cannot be read'
+                    : 'RichText XML document loaded with libxml errors',
                 $logContext + ['errors' => array_map([$this, 'formatError'], $errors)]
             );
         }
@@ -52,6 +54,7 @@ final class DOMDocumentLoader implements DOMDocumentLoaderInterface
 
     private function formatError(LibXMLError $error): string
     {
-        return sprintf('[line %d] %s', $error->line, trim($error->message));
+        // Further lines can hold parts of the text
+        return sprintf('[line %d] %s', $error->line, strtok(trim($error->message), "\n"));
     }
 }

@@ -381,6 +381,38 @@ class RichTextStorageTest extends TestCase
         );
     }
 
+    public function testUnreadableTextStaysUnchanged(): void
+    {
+        $text = "<section><para>first \x0B second</para></section>";
+        $versionInfo = new VersionInfo(['versionNo' => 42, 'contentInfo' => new ContentInfo(['id' => 1])]);
+        $field = new Field(['id' => 12, 'languageCode' => 'eng-GB', 'value' => new FieldValue(['data' => $text])]);
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning')->with(
+            'RichText XML document cannot be read',
+            self::callback(static function (array $context): bool {
+                self::assertStringNotContainsString('second', implode('', $context['errors']));
+                unset($context['errors']);
+
+                return $context === [
+                    'contentId' => 1,
+                    'versionNo' => 42,
+                    'languageCode' => 'eng-GB',
+                    'fieldId' => 12,
+                ];
+            })
+        );
+        $gateway = $this->getGatewayMock();
+        $gateway->expects(self::never())->method('unlinkUrl');
+
+        (new RichTextStorage($gateway, $logger))->getFieldData($versionInfo, $field);
+        self::assertSame($text, $field->value->data);
+
+        self::assertFalse(
+            (new RichTextStorage($gateway))->storeFieldData($versionInfo, $field)
+        );
+        self::assertSame($text, $field->value->data);
+    }
+
     public function testDeleteFieldData(): void
     {
         $versionInfo = new VersionInfo(['versionNo' => 42, 'contentInfo' => new ContentInfo(['id' => 1])]);
