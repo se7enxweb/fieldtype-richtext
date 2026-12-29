@@ -398,7 +398,7 @@ class RichTextStorageTest extends TestCase
 
     public function testUnreadableTextStaysUnchanged(): void
     {
-        $text = "<section><para>first \\x0B second</para></section>";
+        $text = "<section><para>first \x0B second</para></section>";
         $versionInfo = new VersionInfo(['versionNo' => 42, 'contentInfo' => new ContentInfo(['id' => 1])]);
         $field = new Field(['id' => 12, 'languageCode' => 'eng-GB', 'value' => new FieldValue(['data' => $text])]);
         $logger = $this->createMock(LoggerInterface::class);
