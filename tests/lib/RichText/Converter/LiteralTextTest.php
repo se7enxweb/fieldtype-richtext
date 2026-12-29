@@ -69,6 +69,7 @@ final class LiteralTextTest extends TestCase
             // Built here and not read, so that the sections are separate with every version of libxml
             $stored = $this->createStoredField('');
             $element = $stored->getElementsByTagName('programlisting')->item(0);
+            self::assertNotNull($element);
             foreach (explode('|', str_replace(']]>', ']]|>', $text)) as $part) {
                 $element->appendChild($stored->createCDATASection($part));
             }
@@ -111,8 +112,10 @@ final class LiteralTextTest extends TestCase
     }
 
     #[DataProvider('getContentWithElements')]
-    public function testTextInsideOfElementsStays(string $content, string $text): void
-    {
+    public function testTextInsideOfElementsStays(
+        string $content,
+        string $text
+    ): void {
         $stored = $this->createDocument($content);
         self::assertTrue($stored->relaxNGValidate(self::SCHEMA), 'The schema allows this content');
 
@@ -128,6 +131,7 @@ final class LiteralTextTest extends TestCase
         self::assertSame(strpos($content, '<ezattribute>') === 0, $attributes !== null, 'Attributes of the block');
         if ($attributes !== null) {
             self::assertSame('setting', trim($attributes->textContent));
+            self::assertNotNull($attributes->parentNode);
             $attributes->parentNode->removeChild($attributes);
         }
         self::assertSame($text, $this->getText($saved, 'programlisting'), 'Saved');
@@ -152,9 +156,11 @@ final class LiteralTextTest extends TestCase
      * the document.
      */
     #[DataProvider('getRenderedElements')]
-    public function testRenderedContentIsNotShownAsText(string $content, string $text): void
-    {
-        $renderer = $this->createStub(RendererInterface::class);
+    public function testRenderedContentIsNotShownAsText(
+        string $content,
+        string $text
+    ): void {
+        $renderer = self::createStub(RendererInterface::class);
         foreach (['renderTemplate', 'renderContentEmbed', 'renderLocationEmbed'] as $method) {
             $renderer->method($method)->willReturn('<b>rendered</b>');
         }
@@ -190,8 +196,10 @@ final class LiteralTextTest extends TestCase
         return $this->reload($converter->convert($editor));
     }
 
-    private function convert(DOMDocument $document, string $view): DOMDocument
-    {
+    private function convert(
+        DOMDocument $document,
+        string $view
+    ): DOMDocument {
         $directory = self::STYLESHEETS . "/docbook/xhtml5/{$view}";
         $converter = new Xslt($directory . '/xhtml5.xsl', [['path' => $directory . '/core.xsl', 'priority' => 99]]);
 
@@ -203,7 +211,10 @@ final class LiteralTextTest extends TestCase
      */
     private function reload(DOMDocument $document): DOMDocument
     {
-        return $this->load($document->saveXML());
+        $xml = $document->saveXML();
+        self::assertIsString($xml);
+
+        return $this->load($xml);
     }
 
     private function load(string $xml): DOMDocument
@@ -214,11 +225,15 @@ final class LiteralTextTest extends TestCase
         return $document;
     }
 
-    private function getText(DOMDocument $document, string $element): string
-    {
+    private function getText(
+        DOMDocument $document,
+        string $element
+    ): string {
         $elements = $document->getElementsByTagName($element);
-        self::assertSame(1, $elements->length);
+        self::assertCount(1, $elements);
+        $first = $elements->item(0);
+        self::assertNotNull($first);
 
-        return $elements->item(0)->textContent;
+        return $first->textContent;
     }
 }
