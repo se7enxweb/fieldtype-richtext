@@ -24,12 +24,16 @@ use Ibexa\Bundle\User\IbexaUserBundle;
 use Ibexa\Contracts\FieldTypeRichText\Persistence\Legacy\MigrateRichTextNamespaces\GatewayInterface;
 use Ibexa\Contracts\Test\Core\IbexaTestKernel as BaseIbexaTestKernel;
 use Ibexa\Core\Persistence\Cache\Identifier\CacheIdentifierGeneratorInterface;
+use Ibexa\Rest\Output\FieldTypeSerializer;
+use Ibexa\Rest\Output\Generator\Json;
+use Ibexa\Rest\Output\Generator\Xml;
 use Lexik\Bundle\JWTAuthenticationBundle\LexikJWTAuthenticationBundle;
 use Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Notifier\NotifierInterface;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 use Symfony\WebpackEncoreBundle\WebpackEncoreBundle;
@@ -69,6 +73,10 @@ final class IbexaTestKernel extends BaseIbexaTestKernel
         yield GatewayInterface::class;
 
         yield CacheIdentifierGeneratorInterface::class;
+
+        yield FieldTypeSerializer::class;
+        yield Json::class;
+        yield Xml::class;
     }
 
     protected static function getExposedServicesById(): iterable
@@ -76,6 +84,8 @@ final class IbexaTestKernel extends BaseIbexaTestKernel
         yield from parent::getExposedServicesById();
 
         yield 'ibexa.cache_pool' => TagAwareAdapterInterface::class;
+
+        yield 'form.factory' => FormFactoryInterface::class;
     }
 
     public function registerContainerConfiguration(LoaderInterface $loader): void
