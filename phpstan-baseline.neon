@@ -223,12 +223,6 @@ parameters:
 			path: src/lib/FieldType/RichText/Type.php
 
 		-
-			message: '#^Cannot call method hasChildNodes\(\) on DOMElement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/lib/FieldType/RichText/Type.php
-
-		-
 			message: '#^Method Ibexa\\FieldTypeRichText\\FieldType\\RichText\\Type\:\:fromHash\(\) should return Ibexa\\FieldTypeRichText\\FieldType\\RichText\\Value but returns Ibexa\\Core\\FieldType\\Value\.$#'
 			identifier: return.type
 			count: 1
@@ -333,12 +327,6 @@ parameters:
 		-
 			message: '#^Argument of an invalid type DOMNodeList\<DOMNameSpaceNode\|DOMNode\>\|false supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
-			count: 1
-			path: src/lib/RichText/Converter/ProgramListing.php
-
-		-
-			message: '#^Cannot access property \$namespaceURI on DOMElement\|null\.$#'
-			identifier: property.nonObject
 			count: 1
 			path: src/lib/RichText/Converter/ProgramListing.php
 
