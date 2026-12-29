@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Ibexa\Tests\Integration\FieldTypeRichText;
 
 use DOMDocument;
+use DOMElement;
 use DOMXPath;
 use Ibexa\Contracts\Core\Repository\Exceptions\ContentFieldValidationException;
 use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
@@ -176,7 +177,8 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
             $xpath = new DOMXPath($this->createDocument($answer));
             $texts = [];
             foreach ($xpath->query('//Item/fieldValue/value[@key="xml"]') ?: [] as $node) {
-                $texts[] = (string)$node->textContent;
+                self::assertInstanceOf(DOMElement::class, $node);
+                $texts[] = $node->textContent;
             }
         }
 
