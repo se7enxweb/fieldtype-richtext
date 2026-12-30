@@ -454,6 +454,21 @@ class RichTextStorageTest extends TestCase
         );
     }
 
+    public function testDeleteFieldDataPassesTheVersionNumberAsInteger(): void
+    {
+        $versionInfo = new VersionInfo(['versionNo' => '42', 'contentInfo' => new ContentInfo(['id' => 1])]);
+        $gateway = $this->getGatewayMock();
+        $gateway
+            ->expects($this->once())
+            ->method('unlinkUrl')
+            ->with(12, self::identicalTo(42));
+
+        $this->getPartlyMockedStorage($gateway)->deleteFieldData(
+            $versionInfo,
+            [12]
+        );
+    }
+
     protected function getPartlyMockedStorage(StorageGateway $gateway): RichTextStorage
     {
         return $this->getMockBuilder(RichTextStorage::class)

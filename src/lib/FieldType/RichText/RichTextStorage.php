@@ -217,7 +217,7 @@ class RichTextStorage extends GatewayBasedStorage
         array $fieldIds
     ): bool {
         foreach ($fieldIds as $fieldId) {
-            $this->gateway->unlinkUrl($fieldId, $versionInfo->versionNo);
+            $this->gateway->unlinkUrl($fieldId, (int)$versionInfo->versionNo);
         }
 
         return true;
