@@ -1,7 +1,7 @@
 {
     "name": "se7enxweb/fieldtype-richtext",
     "description": "Ibexa RichText Extension, including the RichText FieldType.",
-    "license": "(GPL-2.0-only or proprietary)",
+    "license": "GPL-2.0-or-later",
     "replace": {
         "ezsystems/ezplatform-richtext": "*",
         "ibexa/fieldtype-richtext": "self.version"
