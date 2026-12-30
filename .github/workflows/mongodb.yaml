@@ -62,3 +62,11 @@ jobs:
                 run: >-
                     vendor/bin/phpunit -c phpunit-integration.xml --fail-on-skipped
                     --testsuite integration_persistence,integration_unreadable_field
+
+            # As on SQL, a part of these tests skips itself: this search does not know every question they ask
+            -   name: Run the repository tests of the field type on MongoDB
+                if: always()
+                env:
+                    DATABASE_URL: mongodb://127.0.0.1:27017/repository
+                    setupFactory: Ibexa\Tests\Integration\FieldTypeRichText\Repository\SetupFactory\MongoDbSetupFactory
+                run: vendor/bin/phpunit -c phpunit-integration-legacy.xml
