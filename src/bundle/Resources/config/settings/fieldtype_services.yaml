@@ -55,6 +55,18 @@ services:
     Ibexa\FieldTypeRichText\RichText\DOMDocumentFactory:
         public: false
 
+    Ibexa\FieldTypeRichText\RichText\DOMDocumentLoader:
+        tags:
+            - {name: monolog.logger, channel: ibexa.richtext}
+
+    # The external storage has already logged the errors of the same text, with the place of the field
+    ibexa.field_type.rich_text.dom_document_loader.without_log:
+        class: Ibexa\FieldTypeRichText\RichText\DOMDocumentLoader
+        autowire: false
+        public: false
+
+    Ibexa\Contracts\FieldTypeRichText\RichText\DOMDocumentLoaderInterface: '@Ibexa\FieldTypeRichText\RichText\DOMDocumentLoader'
+
     Ibexa\FieldTypeRichText\RichText\XMLSanitizer:
         public: false
 

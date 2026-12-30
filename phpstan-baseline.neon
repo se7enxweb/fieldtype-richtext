@@ -157,7 +157,7 @@ parameters:
 			path: src/lib/Configuration/UI/Mapper/CustomStyle.php
 
 		-
-			message: '#^Method Ibexa\\FieldTypeRichText\\Configuration\\UI\\Mapper\\CustomTag\:\:translateLabels\(\) should return array\<string, array\{label\: string, description\: string, isInline\: bool, icon\?\: string, attributes\?\: array\<string, array\{type\: string, required\: bool, defaultValue\: mixed, label\: string, choices\?\: array\<string\>, choicesLabel\?\: array\<string, string\>\}\>\}\> but returns array\<string, array\{label\: string, description\: string, isInline\: bool, icon\?\: string, attributes\?\: array\<string, array\{label\: string, choicesLabel\?\: non\-empty\-array\<string, string\>\}\|array\{type\: string, required\: bool, defaultValue\: mixed, label\: string, choices\?\: array\<string\>, choicesLabel\?\: array\<string, string\>\}\>\}\>\.$#'
+			message: '#^Method Ibexa\\FieldTypeRichText\\Configuration\\UI\\Mapper\\CustomTag\:\:translateLabels\(\) should return array\<string, array\{label\: string, description\: string, isInline\: bool, icon\?\: string, attributes\?\: array\<string, array\{type\: string, required\: bool, defaultValue\: mixed, label\: string, choices\?\: array\<string\>, choicesLabel\?\: array\<string, string\>\}\>\}\> but returns array\<string, array\{label\: string, description\: string, isInline\: bool, icon\?\: string, attributes\?\: array\<string, array\{label\: string\}\|array\{type\: string, required\: bool, defaultValue\: mixed, label\: string, choices\?\: array\<string\>, choicesLabel\?\: array\<string, string\>\}\>\}\>\.$#'
 			identifier: return.type
 			count: 1
 			path: src/lib/Configuration/UI/Mapper/CustomTag.php
@@ -193,9 +193,15 @@ parameters:
 			path: src/lib/FieldType/RichText/RichTextStorage.php
 
 		-
+			message: '#^Offset 2 might not exist on array\{\}\|list\{0\: string, 1\?\: '''', 2\?\: string, 3\?\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: src/lib/FieldType/RichText/RichTextStorage.php
+
+		-
 			message: '#^Offset 2 might not exist on array\{\}\|list\{0\: string, 1\?\: ''''\|''ezremote\://'', 2\?\: string, 3\?\: string\}\.$#'
 			identifier: offsetAccess.notFound
-			count: 2
+			count: 1
 			path: src/lib/FieldType/RichText/RichTextStorage.php
 
 		-
@@ -211,27 +217,9 @@ parameters:
 			path: src/lib/FieldType/RichText/RichTextStorage.php
 
 		-
-			message: '#^Parameter \#1 \$source of method DOMDocument\:\:loadXML\(\) expects string, array\|bool\|float\|int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/lib/FieldType/RichText/RichTextStorage.php
-
-		-
-			message: '#^Parameter \#1 \$source of method DOMDocument\:\:loadXML\(\) expects string, array\|bool\|float\|int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/lib/FieldType/RichText/SearchField.php
-
-		-
 			message: '#^Access to an undefined property Ibexa\\Contracts\\Core\\FieldType\\Value\:\:\$xml\.$#'
 			identifier: property.notFound
 			count: 2
-			path: src/lib/FieldType/RichText/Type.php
-
-		-
-			message: '#^Cannot call method hasChildNodes\(\) on DOMElement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
 			path: src/lib/FieldType/RichText/Type.php
 
 		-
@@ -241,13 +229,7 @@ parameters:
 			path: src/lib/FieldType/RichText/Type.php
 
 		-
-			message: '#^Parameter \#1 \$xml of class Ibexa\\FieldTypeRichText\\FieldType\\RichText\\Value constructor expects DOMDocument\|string\|null, array\|bool\|float\|int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/lib/FieldType/RichText/Type.php
-
-		-
-			message: '#^Class Ibexa\\FieldTypeRichText\\Form\\DataTransformer\\RichTextTransformer implements generic interface Symfony\\Component\\Form\\DataTransformerInterface but does not specify its types\: T, R$#'
+			message: '#^Class Ibexa\\FieldTypeRichText\\Form\\DataTransformer\\RichTextTransformer implements generic interface Symfony\\Component\\Form\\DataTransformerInterface but does not specify its types\: TValue, TTransformedValue$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/lib/Form/DataTransformer/RichTextTransformer.php
@@ -265,7 +247,7 @@ parameters:
 			path: src/lib/Form/DataTransformer/RichTextTransformer.php
 
 		-
-			message: '#^Class Ibexa\\FieldTypeRichText\\Form\\DataTransformer\\RichTextValueTransformer implements generic interface Symfony\\Component\\Form\\DataTransformerInterface but does not specify its types\: T, R$#'
+			message: '#^Class Ibexa\\FieldTypeRichText\\Form\\DataTransformer\\RichTextValueTransformer implements generic interface Symfony\\Component\\Form\\DataTransformerInterface but does not specify its types\: TValue, TTransformedValue$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/lib/Form/DataTransformer/RichTextValueTransformer.php
@@ -349,12 +331,6 @@ parameters:
 			path: src/lib/RichText/Converter/ProgramListing.php
 
 		-
-			message: '#^Cannot access property \$namespaceURI on DOMElement\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/lib/RichText/Converter/ProgramListing.php
-
-		-
 			message: '#^Parameter \#2 \$namespace of method DOMXPath\:\:registerNamespace\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -417,12 +393,6 @@ parameters:
 		-
 			message: '#^Cannot call method error\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: src/lib/RichText/Converter/Render/Embed.php
-
-		-
-			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, ''ezcontent''\|''ezlocation'', numeric\-string\}\.$#'
-			identifier: offsetAccess.notFound
 			count: 1
 			path: src/lib/RichText/Converter/Render/Embed.php
 

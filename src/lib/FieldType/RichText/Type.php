@@ -11,13 +11,16 @@ namespace Ibexa\FieldTypeRichText\FieldType\RichText;
 use DOMDocument;
 use Ibexa\Contracts\Core\FieldType\Value as SPIValue;
 use Ibexa\Contracts\Core\Persistence\Content\FieldValue;
+use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
+use Ibexa\Contracts\FieldTypeRichText\RichText\DOMDocumentLoaderInterface;
 use Ibexa\Contracts\FieldTypeRichText\RichText\InputHandlerInterface;
 use Ibexa\Contracts\FieldTypeRichText\RichText\TextExtractorInterface;
 use Ibexa\Core\Base\Exceptions\InvalidArgumentType;
 use Ibexa\Core\FieldType\FieldType;
 use Ibexa\Core\FieldType\ValidationError;
 use Ibexa\Core\FieldType\Value as BaseValue;
+use Ibexa\FieldTypeRichText\RichText\DOMDocumentLoader;
 use JMS\TranslationBundle\Model\Message;
 use JMS\TranslationBundle\Translation\TranslationContainerInterface;
 use RuntimeException;
@@ -31,12 +34,16 @@ class Type extends FieldType implements TranslationContainerInterface
 
     private TextExtractorInterface $textExtractor;
 
+    private DOMDocumentLoaderInterface $domDocumentLoader;
+
     public function __construct(
         InputHandlerInterface $inputHandler,
-        TextExtractorInterface $textExtractor
+        TextExtractorInterface $textExtractor,
+        ?DOMDocumentLoaderInterface $domDocumentLoader = null
     ) {
         $this->inputHandler = $inputHandler;
         $this->textExtractor = $textExtractor;
+        $this->domDocumentLoader = $domDocumentLoader ?? new DOMDocumentLoader();
     }
 
     /**
@@ -53,10 +60,13 @@ class Type extends FieldType implements TranslationContainerInterface
      * It will be used to generate content name and url alias if current field is designated
      * to be used in the content name/urlAlias pattern.
      */
-    public function getName(SPIValue $value, FieldDefinition $fieldDefinition, string $languageCode): string
-    {
+    public function getName(
+        SPIValue $value,
+        FieldDefinition $fieldDefinition,
+        string $languageCode
+    ): string {
         $result = null;
-        if ($section = $value->xml->documentElement->firstChild) {
+        if ($section = $value->xml->documentElement?->firstChild) {
             $textDom = $section->firstChild;
 
             if ($textDom && $textDom->hasChildNodes()) {
@@ -67,7 +77,7 @@ class Type extends FieldType implements TranslationContainerInterface
         }
 
         if ($result === null) {
-            $result = $value->xml->documentElement->textContent;
+            $result = $value->xml->documentElement?->textContent;
         }
 
         $result = preg_replace(['/\n/', '/\s\s+/'], ' ', (string)$result);
@@ -95,13 +105,15 @@ class Type extends FieldType implements TranslationContainerInterface
             return true;
         }
 
-        return !$value->xml->documentElement->hasChildNodes();
+        // A text that cannot be read is not empty: a required field can be saved with it. A document without an element
+        // is not empty either: validate() refuses it, so it cannot replace a text.
+        return $value->getUnreadableText() === null && $value->xml->documentElement?->hasChildNodes() === false;
     }
 
     /**
      * Inspects a given $inputValue and potentially converts it into a dedicated value object.
      *
-     * @param Value|\DOMDocument|string $inputValue
+     * @param Value|DOMDocument|string $inputValue
      *
      * @return Value the potentially converted and structurally plausible value
      */
@@ -123,7 +135,7 @@ class Type extends FieldType implements TranslationContainerInterface
      *
      * @param Value $value
      *
-     * @throws \Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException if the value does not match the expected structure
+     * @throws InvalidArgumentException if the value does not match the expected structure
      */
     protected function checkValueStructure(BaseValue $value): void
     {
@@ -143,15 +155,39 @@ class Type extends FieldType implements TranslationContainerInterface
      * that no validation errors occurred. Overwrite in derived types, if
      * validation is supported.
      *
-     * @param \Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition $fieldDefinition The field definition of the field
+     * @param FieldDefinition $fieldDefinition The field definition of the field
      * @param Value $value The field value for which an action is performed
      *
      * @return \Ibexa\Contracts\Core\FieldType\ValidationError[]
      */
-    public function validate(FieldDefinition $fieldDefinition, SPIValue $value): array
-    {
+    public function validate(
+        FieldDefinition $fieldDefinition,
+        SPIValue $value
+    ): array {
+        if ($value->getUnreadableText() !== null) {
+            // The stored text is carried over unchanged
+            return [];
+        }
+
+        if ($value->xml->documentElement === null) {
+            return [
+                new ValidationError(
+                    'The new text of the field "%field%" is no valid XML. The stored text was kept.',
+                    null,
+                    ['%field%' => $fieldDefinition->getName() ?? $fieldDefinition->getIdentifier()],
+                    'xml'
+                ),
+            ];
+        }
+
         return array_map(static function (string $error): ValidationError {
-            return new ValidationError("Validation of XML content failed:\n" . $error, null, [], 'xml');
+            return new ValidationError(
+                /** @Ignore */
+                "Validation of XML content failed:\n" . $error,
+                null,
+                [],
+                'xml'
+            );
         }, $this->inputHandler->validate($value->xml));
     }
 
@@ -174,7 +210,7 @@ class Type extends FieldType implements TranslationContainerInterface
      *
      * @return Value
      *
-     * @throws \Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     public function fromHash(mixed $hash): SPIValue
     {
@@ -188,13 +224,44 @@ class Type extends FieldType implements TranslationContainerInterface
     /**
      * Converts a $Value to a hash.
      *
+     * A text that cannot be read is given in a form that fits into XML and JSON, and that fromHash() refuses.
+     *
      * @param Value $value
      *
      * @return array{xml: string}
      */
     public function toHash(SPIValue $value): array
     {
-        return ['xml' => (string)$value];
+        $unreadableText = $value->getUnreadableText();
+
+        return ['xml' => $unreadableText === null ? (string)$value : $this->escapeUnreadableText($unreadableText)];
+    }
+
+    /**
+     * Writes what XML does not allow as character references. XML does not allow these references either, so nobody can
+     * save the text by sending it back.
+     */
+    private function escapeUnreadableText(string $text): string
+    {
+        if (preg_match('//u', $text) !== 1) {
+            // Bytes that are not UTF-8 become DC80 to DCFF, which are no characters
+            $text = (string)preg_replace_callback(
+                '/[\x00-\x7F]++|[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}'
+                . '|\xED[\x80-\x9F][\x80-\xBF]|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}'
+                . '|\xF4[\x80-\x8F][\x80-\xBF]{2}|([\x80-\xFF])/',
+                static fn (array $match): string => isset($match[1]) ? sprintf('&#xDC%02X;', ord($match[1])) : $match[0],
+                $text
+            );
+        }
+
+        $text = (string)preg_replace_callback(
+            '/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u',
+            static fn (array $match): string => sprintf('&#x%X;', mb_ord($match[0], 'UTF-8')),
+            $text
+        );
+
+        // In a CDATA section or a comment a reference is plain text
+        return $this->domDocumentLoader->loadXML($text)->documentElement === null ? $text : $text . '&#x0;';
     }
 
     /**
@@ -203,7 +270,19 @@ class Type extends FieldType implements TranslationContainerInterface
      */
     public function fromPersistenceValue(FieldValue $fieldValue): Value
     {
-        return new Value($fieldValue->data);
+        if (!is_string($fieldValue->data) || $fieldValue->data === '') {
+            return new Value();
+        }
+
+        $document = $this->domDocumentLoader->loadXML($fieldValue->data);
+        if ($document->documentElement !== null) {
+            return new Value($document);
+        }
+
+        // Earlier versions stored an XML declaration without a document, it holds no text
+        return preg_match('~^\s*(<\?xml[^>]*\?>)?\s*$~D', $fieldValue->data) === 1
+            ? new Value()
+            : Value::fromUnreadableText($fieldValue->data);
     }
 
     /**
@@ -213,7 +292,7 @@ class Type extends FieldType implements TranslationContainerInterface
     {
         return new FieldValue(
             [
-                'data' => $value->xml->saveXML(),
+                'data' => $value->getUnreadableText() ?? $value->xml->saveXML(),
                 'externalData' => null,
                 'sortKey' => $this->getSortInfo($value),
             ]

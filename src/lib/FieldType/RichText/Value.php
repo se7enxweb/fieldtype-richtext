@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Ibexa\FieldTypeRichText\FieldType\RichText;
 
 use DOMDocument;
+use Ibexa\Contracts\FieldTypeRichText\RichText\DOMDocumentLoaderInterface;
 use Ibexa\Core\FieldType\Value as BaseValue;
 
 /**
@@ -23,21 +24,57 @@ EOT;
 
     public DOMDocument $xml;
 
+    private ?string $unreadableText = null;
+
     /**
      * Initializes a new RichText Value object with $xmlDoc in.
+     *
+     * @param DOMDocument|string|null $xml passing a string is deprecated since 4.6.33 and will not be supported in 6.0
      */
-    public function __construct(DOMDocument|string|null $xml = null)
+    public function __construct(DOMDocument | string | null $xml = null)
     {
         if ($xml instanceof DOMDocument) {
             $this->xml = $xml;
-        } else {
-            $this->xml = new DOMDocument();
-            $this->xml->loadXML($xml === null ? self::EMPTY_VALUE : $xml);
+
+            return;
         }
+
+        if ($xml !== null) {
+            trigger_deprecation(
+                'ibexa/fieldtype-richtext',
+                '4.6.33',
+                'Passing string as $xml argument of %s() is deprecated and will not be supported in 6.0. '
+                . 'Pass \DOMDocument instead, e.g. loaded with %s service.',
+                __METHOD__,
+                DOMDocumentLoaderInterface::class
+            );
+        }
+
+        $this->xml = new DOMDocument();
+        $this->xml->loadXML($xml ?? self::EMPTY_VALUE);
     }
 
     /**
-     * @see \Ibexa\Core\FieldType\Value
+     * Creates the value of a stored text that is no valid XML. It is shown as an empty document and stored as it was.
+     */
+    public static function fromUnreadableText(string $text): self
+    {
+        $value = new self();
+        $value->unreadableText = $text;
+
+        return $value;
+    }
+
+    /**
+     * Returns the stored text if it is no valid XML and nobody has given the document a new content.
+     */
+    public function getUnreadableText(): ?string
+    {
+        return $this->xml->documentElement?->hasChildNodes() ? null : $this->unreadableText;
+    }
+
+    /**
+     * @see BaseValue
      */
     public function __toString(): string
     {

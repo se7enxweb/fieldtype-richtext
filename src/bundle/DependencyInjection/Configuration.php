@@ -26,7 +26,7 @@ class Configuration extends SiteAccessConfiguration
     /**
      * Generates the configuration tree builder.
      *
-     * @return \Symfony\Component\Config\Definition\Builder\TreeBuilder The tree builder
+     * @return TreeBuilder The tree builder
      */
     public function getConfigTreeBuilder(): TreeBuilder
     {
@@ -133,6 +133,12 @@ class Configuration extends SiteAccessConfiguration
                         ->scalarNode('is_inline')
                             ->defaultFalse()
                         ->end()
+                        ->scalarNode('label')
+                            ->defaultNull()
+                        ->end()
+                        ->scalarNode('description')
+                            ->defaultNull()
+                        ->end()
                         ->arrayNode('attributes')
                             ->useAttributeAsKey('attribute')
                             ->arrayPrototype()
@@ -167,6 +173,9 @@ class Configuration extends SiteAccessConfiguration
                                 ->children()
                                     ->scalarNode('type')
                                         ->isRequired()
+                                    ->end()
+                                    ->scalarNode('label')
+                                        ->defaultNull()
                                     ->end()
                                     ->booleanNode('required')
                                         ->defaultFalse()

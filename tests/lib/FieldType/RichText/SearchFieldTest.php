@@ -14,6 +14,8 @@ use Ibexa\Contracts\Core\Persistence\Content\Type\FieldDefinition;
 use Ibexa\Contracts\Core\Search;
 use Ibexa\Contracts\FieldTypeRichText\RichText\TextExtractorInterface;
 use Ibexa\FieldTypeRichText\FieldType\RichText\SearchField;
+use Ibexa\FieldTypeRichText\RichText\TextExtractor\FullTextExtractor;
+use Ibexa\FieldTypeRichText\RichText\TextExtractor\ShortTextExtractor;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -21,12 +23,12 @@ final class SearchFieldTest extends TestCase
 {
     private SearchField $searchField;
 
-    private TextExtractorInterface&MockObject $shortTextExtractor;
+    private TextExtractorInterface & MockObject $shortTextExtractor;
 
-    private TextExtractorInterface&MockObject $fullTextExtractor;
+    private TextExtractorInterface & MockObject $fullTextExtractor;
 
     /**
-     * @return array<string, array{string, \Ibexa\Contracts\Core\Search\Field[], string[]}>
+     * @return array<string, array{string, Search\Field[], string[]}>
      */
     public function getDataForTestGetIndexData(): array
     {
@@ -90,11 +92,14 @@ final class SearchFieldTest extends TestCase
      *
      * @dataProvider getDataForTestGetIndexData
      *
-     * @param array<\Ibexa\Contracts\Core\Search\Field> $expectedSearchFields
+     * @param array<Search\Field> $expectedSearchFields
      * @param array<string> $expectedTextValues
      */
-    public function testGetIndexData(string $docBookXml, array $expectedSearchFields, array $expectedTextValues): void
-    {
+    public function testGetIndexData(
+        string $docBookXml,
+        array $expectedSearchFields,
+        array $expectedTextValues
+    ): void {
         $field = new Field(
             [
                 'id' => 1,
@@ -116,6 +121,23 @@ final class SearchFieldTest extends TestCase
             $expectedSearchFields,
             $this->searchField->getIndexData($field, $fieldDefinition)
         );
+    }
+
+    public function testUnreadableTextDoesNotStopTheIndexing(): void
+    {
+        $searchField = new SearchField(new ShortTextExtractor(), new FullTextExtractor());
+        $field = new Field([
+            'id' => 1,
+            'type' => 'ibexa_richtext',
+            'value' => new FieldValue(['data' => "<section><para>first \x0B second</para></section>"]),
+        ]);
+
+        $texts = array_map(
+            static fn (Search\Field $searchField): mixed => $searchField->getValue(),
+            $searchField->getIndexData($field, new FieldDefinition())
+        );
+
+        self::assertSame(['', ''], $texts);
     }
 
     private function getSimpleDocBookXml(): string

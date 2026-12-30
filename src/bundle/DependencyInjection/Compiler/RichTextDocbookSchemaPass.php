@@ -55,7 +55,7 @@ final readonly class RichTextDocbookSchemaPass implements CompilerPassInterface
     ): void {
         /** @var string $projectDir */
         $projectDir = $container->getParameter('kernel.project_dir');
-        $baseSchemaPath = $projectDir . '/vendor/ibexa/fieldtype-richtext/src/bundle/Resources/richtext/schemas/docbook/ezpublish.rng';
+        $baseSchemaPath = $projectDir . '/vendor/se7enxweb/fieldtype-richtext/src/bundle/Resources/richtext/schemas/docbook/ezpublish.rng';
 
         $includeLines = [
             '<include href="' . $baseSchemaPath . '">',
@@ -96,7 +96,7 @@ final readonly class RichTextDocbookSchemaPass implements CompilerPassInterface
 
         $dir = dirname($outputPath);
         if (!is_dir($dir)) {
-            mkdir($dir, 0700, true);
+            mkdir($dir, 0777, true);
         }
         file_put_contents($outputPath, $schema);
     }
