@@ -21,7 +21,7 @@ trait RichTextSetupFactoryTrait
      *
      * @throws \Exception
      */
-    protected function loadRichTextSettings(ContainerBuilder $containerBuilder)
+    protected function loadRichTextSettings(ContainerBuilder $containerBuilder): void
     {
         $settingsPath = realpath(__DIR__ . '/../../../../src/bundle/Resources/config/settings/');
         if (false === $settingsPath) {

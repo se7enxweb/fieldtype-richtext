@@ -40,7 +40,7 @@ use Symfony\Component\Notifier\NotifierInterface;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 use Symfony\WebpackEncoreBundle\WebpackEncoreBundle;
 
-final class IbexaTestKernel extends BaseIbexaTestKernel
+class IbexaTestKernel extends BaseIbexaTestKernel
 {
     public function registerBundles(): iterable
     {

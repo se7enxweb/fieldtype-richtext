@@ -8,6 +8,12 @@ services:
         tags:
             - ibexa.field_type.richtext.persistence.legacy.migrate_xml_namespaces.gateway
 
+    Ibexa\FieldTypeRichText\Persistence\Legacy\MigrateRichTextNamespaces\Gateway\MongoDb:
+        arguments:
+            - '@Ibexa\Core\Persistence\Legacy\MongoDb\Storage'
+        tags:
+            - { name: ibexa.mongodb.replaces, service: 'Ibexa\FieldTypeRichText\Persistence\Legacy\MigrateRichTextNamespaces\Gateway\DoctrineDatabase' }
+
     Ibexa\FieldTypeRichText\Persistence\Legacy\MigrateRichTextNamespaces\Handler:
         arguments:
             $gateways: !tagged_iterator ibexa.field_type.richtext.persistence.legacy.migrate_xml_namespaces.gateway

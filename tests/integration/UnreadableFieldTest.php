@@ -20,11 +20,14 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Field;
 use Ibexa\Contracts\Core\Test\IbexaKernelTestCase;
 use Ibexa\Contracts\FieldTypeRichText\RichText\Converter;
 use Ibexa\Contracts\Rest\Output\Generator;
+use Ibexa\Core\Persistence\Legacy\MongoDb\ConnectionProvider;
+use Ibexa\Core\Persistence\Legacy\MongoDb\Storage;
 use Ibexa\FieldTypeRichText\FieldType\RichText\Value;
 use Ibexa\FieldTypeRichText\Form\Type\RichTextFieldType;
 use Ibexa\Rest\Output\FieldTypeSerializer;
 use Ibexa\Rest\Output\Generator\Json;
 use Ibexa\Rest\Output\Generator\Xml;
+use Ibexa\Tests\Integration\Core\StoredRows;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -359,12 +362,12 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
         );
         $content = $contentService->publishVersion($draft->getVersionInfo());
 
-        $changedRows = self::getDoctrineConnection()->update(
+        $changedRows = $this->getStoredRows()->update(
             'ibexa_content_field',
-            ['data_text' => $text],
-            ['contentobject_id' => $content->id, 'data_type_string' => 'ibexa_richtext']
+            ['contentobject_id' => $content->id, 'data_type_string' => 'ibexa_richtext'],
+            ['data_text' => $text]
         );
-        self::assertSame(1, (int)$changedRows);
+        self::assertSame(1, $changedRows);
         self::getServiceByClassName(
             TagAwareAdapterInterface::class,
             'ibexa.cache_pool'
@@ -444,13 +447,25 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
         int $contentId,
         int $versionNo
     ): string {
-        $text = self::getDoctrineConnection()->fetchOne(
-            'SELECT data_text FROM ibexa_content_field WHERE contentobject_id = ? AND version = ?'
-            . ' AND language_code = ? AND data_type_string = ?',
-            [$contentId, $versionNo, self::LANGUAGE, 'ibexa_richtext']
-        );
-        self::assertIsString($text);
+        $rows = $this->getStoredRows()->find('ibexa_content_field', [
+            'contentobject_id' => $contentId,
+            'version' => $versionNo,
+            'language_code' => self::LANGUAGE,
+            'data_type_string' => 'ibexa_richtext',
+        ]);
+        self::assertCount(1, $rows);
+        self::assertIsString($rows[0]['data_text']);
 
-        return $text;
+        return $rows[0]['data_text'];
+    }
+
+    private function getStoredRows(): StoredRows
+    {
+        $connection = self::getDoctrineConnection();
+
+        return new StoredRows(
+            $connection,
+            ConnectionProvider::isMongoDb($connection) ? self::getServiceByClassName(Storage::class) : null
+        );
     }
 }
