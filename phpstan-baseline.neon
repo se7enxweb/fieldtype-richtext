@@ -631,18 +631,6 @@ parameters:
 			path: tests/integration/Repository/RichTextFieldTypeIntegrationTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\Integration\\FieldTypeRichText\\Repository\\SetupFactory\\LegacySetupFactory\:\:loadRichTextSettings\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: tests/integration/Repository/SetupFactory/LegacySetupFactory.php
-
-		-
-			message: '#^Method Ibexa\\Tests\\Integration\\FieldTypeRichText\\Repository\\SetupFactory\\SolrLegacySetupFactory\:\:loadRichTextSettings\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: tests/integration/Repository/SetupFactory/SolrLegacySetupFactory.php
-
-		-
 			message: '#^Property Ibexa\\Tests\\FieldTypeRichText\\FieldType\\RichText\\Gateway\\DoctrineStorageTest\:\:\$storageGateway \(Ibexa\\FieldTypeRichText\\FieldType\\RichText\\RichTextStorage\\Gateway\\DoctrineStorage\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1

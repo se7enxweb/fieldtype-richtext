@@ -47,7 +47,7 @@ final class MongoDbTest extends TestCase
         foreach ([7 => 'seven', 8 => 'eight'] as $id => $remoteId) {
             $this->storage->insert(ContentGateway::CONTENT_ITEM_TABLE, ['id' => $id, 'remote_id' => $remoteId]);
         }
-        $gateway = new MongoDbStorage($this->createStub(UrlGateway::class), $this->storage);
+        $gateway = new MongoDbStorage(self::createStub(UrlGateway::class), $this->storage);
 
         self::assertSame(['eight' => 8], $gateway->getContentIds(['eight', 'unknown']));
         self::assertSame([], $gateway->getContentIds([]));

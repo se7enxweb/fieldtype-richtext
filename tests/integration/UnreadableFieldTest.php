@@ -20,8 +20,8 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Field;
 use Ibexa\Contracts\Core\Test\IbexaKernelTestCase;
 use Ibexa\Contracts\FieldTypeRichText\RichText\Converter;
 use Ibexa\Contracts\Rest\Output\Generator;
+use Ibexa\Core\Persistence\Legacy\MongoDb\ConnectionProvider;
 use Ibexa\Core\Persistence\Legacy\MongoDb\Storage;
-use Ibexa\DoctrineSchema\Database\MongoDb\MongoDbDriver;
 use Ibexa\FieldTypeRichText\FieldType\RichText\Value;
 use Ibexa\FieldTypeRichText\Form\Type\RichTextFieldType;
 use Ibexa\Rest\Output\FieldTypeSerializer;
@@ -465,7 +465,7 @@ final class UnreadableFieldTest extends IbexaKernelTestCase
 
         return new StoredRows(
             $connection,
-            MongoDbDriver::getUrl($connection) === null ? null : self::getServiceByClassName(Storage::class)
+            ConnectionProvider::isMongoDb($connection) ? self::getServiceByClassName(Storage::class) : null
         );
     }
 }

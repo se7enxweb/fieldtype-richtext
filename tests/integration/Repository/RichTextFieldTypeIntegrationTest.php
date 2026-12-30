@@ -10,7 +10,6 @@ namespace Ibexa\Tests\Integration\FieldTypeRichText\Repository;
 
 use DirectoryIterator;
 use Doctrine\DBAL\Exception;
-use Doctrine\DBAL\ParameterType;
 use DOMDocument;
 use Ibexa\Contracts\Core\Repository\Exceptions\BadStateException;
 use Ibexa\Contracts\Core\Repository\Exceptions\ContentFieldValidationException;
@@ -689,31 +688,18 @@ EOT;
     }
 
     /**
-     * @throws \Doctrine\DBAL\Driver\Exception
-     * @throws Exception
      * @throws \ErrorException
      * @throws \Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException
      */
     private function getUrlIdForLink(string $link): int
     {
-        $connection = $this->getRawDatabaseConnection();
-        $query = $connection->createQueryBuilder();
-        $query
-            ->select(
-                $connection->quoteSingleIdentifier('id')
-            )
-            ->from(DoctrineDatabase::URL_TABLE)
-            ->where('url = :url')
-            ->setParameter('url', $link, ParameterType::STRING)
-        ;
+        $row = $this->getStoredRows()->find(DoctrineDatabase::URL_TABLE, ['url' => $link])[0] ?? null;
 
-        $id = $query->executeQuery()->fetchOne();
-
-        if ($id === false) {
+        if ($row === null) {
             throw new NotFoundException('ezurl', $link);
         }
 
-        return (int)$id;
+        return (int)$row['id'];
     }
 
     /**
@@ -759,28 +745,12 @@ EOT;
         int $contentObjectAttributeId,
         int $versionNo
     ): array {
-        $connection = $this->getRawDatabaseConnection();
-        $query = $connection->createQueryBuilder();
-        $query
-            ->select(
-                $connection->quoteSingleIdentifier('url_id')
-            )
-            ->from(DoctrineDatabase::URL_LINK_TABLE)
-            ->where('contentobject_attribute_id = :contentobject_attribute_id')
-            ->andWhere('contentobject_attribute_version = :contentobject_attribute_version')
-            ->setParameter('contentobject_attribute_version', $versionNo, ParameterType::INTEGER)
-            ->setParameter(
-                'contentobject_attribute_id',
-                $contentObjectAttributeId,
-                ParameterType::INTEGER
-            );
+        $links = $this->getStoredRows()->find(DoctrineDatabase::URL_LINK_TABLE, [
+            'contentobject_attribute_id' => $contentObjectAttributeId,
+            'contentobject_attribute_version' => $versionNo,
+        ]);
 
-        $statement = $query->executeQuery();
-
-        return array_map(
-            'intval',
-            array_column($statement->fetchAllAssociative(), 'url_id')
-        );
+        return array_map('intval', array_column($links, 'url_id'));
     }
 
     /**
