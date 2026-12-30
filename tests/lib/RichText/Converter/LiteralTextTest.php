@@ -1,0 +1,239 @@
+<?php
+
+/**
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+declare(strict_types=1);
+
+namespace Ibexa\Tests\FieldTypeRichText\RichText\Converter;
+
+use DOMDocument;
+use Ibexa\Contracts\FieldTypeRichText\RichText\RendererInterface;
+use Ibexa\FieldTypeRichText\RichText\Converter\Aggregate;
+use Ibexa\FieldTypeRichText\RichText\Converter\ProgramListing;
+use Ibexa\FieldTypeRichText\RichText\Converter\Render\Embed;
+use Ibexa\FieldTypeRichText\RichText\Converter\Render\Template;
+use Ibexa\FieldTypeRichText\RichText\Converter\Xslt;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The text of a literal block stays complete from the stored field to the editor, back again, and in the output.
+ *
+ * "]]>" ends a CDATA section, so a text that contains it is stored in several sections. Some versions of libxml keep
+ * them apart when they read the text, others join them.
+ */
+#[CoversClass(Xslt::class)]
+#[CoversClass(ProgramListing::class)]
+final class LiteralTextTest extends TestCase
+{
+    private const STYLESHEETS = __DIR__ . '/../../../../src/bundle/Resources/richtext/stylesheets';
+    private const SCHEMA = __DIR__ . '/../../../../src/bundle/Resources/richtext/schemas/docbook/ezpublish.rng';
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function getTexts(): iterable
+    {
+        yield 'none' => ['plain & <b>text</b>'];
+        yield 'once' => ['before ]]> after'];
+        yield 'several times' => ['a ]]> b ]]> c ]]> d'];
+        yield 'twice in a row' => ['a ]]>]]> b'];
+        yield 'at the beginning' => [']]> after'];
+        yield 'at the end' => ['before ]]>'];
+        yield 'at the beginning and at the end' => [']]> between ]]>'];
+        yield 'nothing else' => [']]>'];
+        yield 'over several lines' => ["first ]]>\n    second & <third>\n]]> last"];
+    }
+
+    #[DataProvider('getTexts')]
+    public function testTextStaysTheSameWhenItIsEditedAndSaved(string $text): void
+    {
+        $stored = $this->createStoredField($text);
+
+        for ($round = 1; $round <= 3; ++$round) {
+            $editor = $this->reload($this->convert($stored, 'edit'));
+            self::assertSame($text, $this->getText($editor, 'pre'), "Editor, round {$round}");
+
+            $stored = $this->save($editor);
+            self::assertSame($text, $this->getText($stored, 'programlisting'), "Saved, round {$round}");
+        }
+    }
+
+    #[DataProvider('getTexts')]
+    public function testSeparateSectionsAreAllShown(string $text): void
+    {
+        foreach (['edit', 'output'] as $view) {
+            // Built here and not read, so that the sections are separate with every version of libxml
+            $stored = $this->createStoredField('');
+            $element = $stored->getElementsByTagName('programlisting')->item(0);
+            self::assertNotNull($element);
+            foreach (explode('|', str_replace(']]>', ']]|>', $text)) as $part) {
+                $element->appendChild($stored->createCDATASection($part));
+            }
+
+            $shown = $this->reload($this->convert($stored, $view));
+            self::assertSame($text, $this->getText($shown, 'pre'), $view);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function getContentWithElements(): iterable
+    {
+        yield 'in the middle' => ['one <emphasis>two</emphasis> three', 'one two three'];
+        yield 'at the beginning' => ['<emphasis role="strong">one</emphasis> two', 'one two'];
+        yield 'nothing else' => ['<emphasis>one</emphasis>', 'one'];
+        yield 'link' => ['see <link xlink:href="https://example.com">this page</link> now', 'see this page now'];
+        yield 'nested' => ['a <emphasis>b <emphasis role="strong">c</emphasis></emphasis> d', 'a b c d'];
+        yield 'with "]]>"' => ['a <emphasis>b ]]&gt;</emphasis> c', 'a b ]]> c'];
+        yield 'custom tag with settings' => [
+            'a <eztemplateinline name="tag"><ezcontent>b</ezcontent><ezconfig><ezvalue key="key">setting</ezvalue>'
+            . '</ezconfig></eztemplateinline> c',
+            'a b c',
+        ];
+        yield 'embed with settings' => [
+            'a <ezembedinline xlink:href="ezcontent://1" view="embed-inline"><ezconfig><ezvalue key="key">setting'
+            . '</ezvalue></ezconfig></ezembedinline> b',
+            'a  b',
+        ];
+        yield 'attribute of the block' => [
+            '<ezattribute><ezvalue key="key">setting</ezvalue></ezattribute>a b',
+            'a b',
+        ];
+        yield 'attribute of an element' => [
+            'a <emphasis><ezattribute><ezvalue key="key">setting</ezvalue></ezattribute>b</emphasis> c',
+            'a b c',
+        ];
+        yield 'information about the block' => ['<info><note xmlns="urn:example">setting</note></info>a b', 'a b'];
+    }
+
+    #[DataProvider('getContentWithElements')]
+    public function testTextInsideOfElementsStays(
+        string $content,
+        string $text
+    ): void {
+        $stored = $this->createDocument($content);
+        self::assertTrue($stored->relaxNGValidate(self::SCHEMA), 'The schema allows this content');
+
+        $page = $this->reload($this->convert($stored, 'output'));
+        self::assertSame($text, $this->getText($page, 'pre'), 'Page');
+
+        $editor = $this->reload($this->convert($stored, 'edit'));
+        self::assertSame($text, $this->getText($editor, 'pre'), 'Editor');
+
+        $saved = $this->save($editor);
+        // The attributes of the block itself are kept, as an element next to the text
+        $attributes = $saved->getElementsByTagName('ezattribute')->item(0);
+        self::assertSame(strpos($content, '<ezattribute>') === 0, $attributes !== null, 'Attributes of the block');
+        if ($attributes !== null) {
+            self::assertSame('setting', trim($attributes->textContent));
+            self::assertNotNull($attributes->parentNode);
+            $attributes->parentNode->removeChild($attributes);
+        }
+        self::assertSame($text, $this->getText($saved, 'programlisting'), 'Saved');
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function getRenderedElements(): iterable
+    {
+        yield 'custom tag' => ['a <eztemplateinline name="x"><ezcontent>b</ezcontent></eztemplateinline> c', 'a b c'];
+        yield 'custom style' => [
+            'a <eztemplateinline name="x" type="style"><ezcontent>b</ezcontent></eztemplateinline> c',
+            'a b c',
+        ];
+        yield 'embedded content' => ['a <ezembedinline xlink:href="ezcontent://1" view="embed-inline"/> c', 'a  c'];
+        yield 'embedded location' => ['a <ezembedinline xlink:href="ezlocation://1" view="embed-inline"/> c', 'a  c'];
+    }
+
+    /**
+     * The page is converted after custom tags, custom styles and embeds were rendered. Their result is then a part of
+     * the document.
+     */
+    #[DataProvider('getRenderedElements')]
+    public function testRenderedContentIsNotShownAsText(
+        string $content,
+        string $text
+    ): void {
+        $renderer = self::createStub(RendererInterface::class);
+        foreach (['renderTemplate', 'renderContentEmbed', 'renderLocationEmbed'] as $method) {
+            $renderer->method($method)->willReturn('<b>rendered</b>');
+        }
+        $converter = new Aggregate([new Template($renderer, new Aggregate()), new Embed($renderer)]);
+
+        $document = $converter->convert($this->createDocument($content));
+        self::assertStringContainsString('<b>rendered</b>', $document->textContent, 'The element was rendered');
+        self::assertSame($text, $this->getText($this->convert($document, 'output'), 'pre'));
+    }
+
+    private function createStoredField(string $text): DOMDocument
+    {
+        $literal = $text === '' ? '' : '<![CDATA[' . str_replace(']]>', ']]]]><![CDATA[>', $text) . ']]>';
+
+        return $this->createDocument($literal);
+    }
+
+    private function createDocument(string $content): DOMDocument
+    {
+        return $this->load(
+            '<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink"'
+            . ' version="5.0-variant ezpublish-1.0"><programlisting>' . $content . '</programlisting></section>'
+        );
+    }
+
+    private function save(DOMDocument $editor): DOMDocument
+    {
+        $converter = new Aggregate([
+            new ProgramListing(),
+            new Xslt(self::STYLESHEETS . '/xhtml5/edit/docbook.xsl'),
+        ]);
+
+        return $this->reload($converter->convert($editor));
+    }
+
+    private function convert(
+        DOMDocument $document,
+        string $view
+    ): DOMDocument {
+        $directory = self::STYLESHEETS . "/docbook/xhtml5/{$view}";
+        $converter = new Xslt($directory . '/xhtml5.xsl', [['path' => $directory . '/core.xsl', 'priority' => 99]]);
+
+        return $converter->convert($document);
+    }
+
+    /**
+     * Writes and reads the document, as it happens on the way to the database and to the browser.
+     */
+    private function reload(DOMDocument $document): DOMDocument
+    {
+        $xml = $document->saveXML();
+        self::assertIsString($xml);
+
+        return $this->load($xml);
+    }
+
+    private function load(string $xml): DOMDocument
+    {
+        $document = new DOMDocument();
+        self::assertTrue($document->loadXML($xml, LIBXML_NOENT | LIBXML_NONET));
+
+        return $document;
+    }
+
+    private function getText(
+        DOMDocument $document,
+        string $element
+    ): string {
+        $elements = $document->getElementsByTagName($element);
+        self::assertCount(1, $elements);
+        $first = $elements->item(0);
+        self::assertNotNull($first);
+
+        return $first->textContent;
+    }
+}

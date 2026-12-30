@@ -23,6 +23,8 @@ EOT;
 
     public DOMDocument $xml;
 
+    private ?string $unreadableText = null;
+
     /**
      * Initializes a new RichText Value object with $xmlDoc in.
      */
@@ -34,6 +36,25 @@ EOT;
         }
 
         $this->xml = $xml;
+    }
+
+    /**
+     * Creates the value of a stored text that is no valid XML. It is shown as an empty document and stored as it was.
+     */
+    public static function fromUnreadableText(string $text): self
+    {
+        $value = new self();
+        $value->unreadableText = $text;
+
+        return $value;
+    }
+
+    /**
+     * Returns the stored text if it is no valid XML and nobody has given the document a new content.
+     */
+    public function getUnreadableText(): ?string
+    {
+        return $this->xml->documentElement?->hasChildNodes() ? null : $this->unreadableText;
     }
 
     /**

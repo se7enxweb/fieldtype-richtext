@@ -40,7 +40,7 @@ class RichTextStorage extends GatewayBasedStorage
     }
 
     /**
-     * @return array<string, int>
+     * @return array<string, int|string>
      */
     private function getLogContext(
         VersionInfo $versionInfo,
@@ -49,6 +49,7 @@ class RichTextStorage extends GatewayBasedStorage
         return [
             'contentId' => $versionInfo->contentInfo->id,
             'versionNo' => $versionInfo->versionNo,
+            'languageCode' => $field->languageCode,
             'fieldId' => $field->id,
         ];
     }
@@ -63,6 +64,10 @@ class RichTextStorage extends GatewayBasedStorage
         /** @var string $xmlData */
         $xmlData = $field->value->data;
         $document = $this->domDocumentLoader->loadXML($xmlData, $this->getLogContext($versionInfo, $field));
+        if ($document->documentElement === null) {
+            // The text cannot be read. It stays as it is, new versions and copies get it unchanged.
+            return false;
+        }
 
         $xpath = new DOMXPath($document);
         $xpath->registerNamespace('docbook', 'http://docbook.org/ns/docbook');
@@ -151,6 +156,10 @@ class RichTextStorage extends GatewayBasedStorage
         /** @var string $xmlData */
         $xmlData = $field->value->data;
         $document = $this->domDocumentLoader->loadXML($xmlData, $this->getLogContext($versionInfo, $field));
+        if ($document->documentElement === null) {
+            // The text cannot be read. It stays as it is, new versions and copies get it unchanged.
+            return;
+        }
 
         $xpath = new DOMXPath($document);
         $xpath->registerNamespace('docbook', 'http://docbook.org/ns/docbook');
