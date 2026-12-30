@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Ibexa\Tests\Bundle\FieldTypeRichText\DependencyInjection;
 
+use Ibexa\Bundle\Core\IbexaCoreBundle;
+use ReflectionClass;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -28,7 +30,7 @@ final class ContainerParameterLoader
             'kernel.bundles_metadata',
             [
                 'IbexaCoreBundle' => [
-                    'path' => $projectDir . '/vendor/ibexa/core/src/bundle/Core',
+                    'path' => dirname((string)(new ReflectionClass(IbexaCoreBundle::class))->getFileName()),
                     'namespace' > 'Ibexa\Bundle\Core',
                 ],
                 'IbexaFieldTypeRichTextBundle' => [
