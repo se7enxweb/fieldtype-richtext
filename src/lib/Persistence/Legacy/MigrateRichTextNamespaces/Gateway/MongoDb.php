@@ -23,6 +23,8 @@ final readonly class MongoDb implements GatewayInterface
     public function __construct(private Storage $storage) {}
 
     /**
+     * Need not read everything at one moment, as each change names the text it was made from.
+     *
      * @return int the number of changed fields
      */
     public function migrate(array $values): int
