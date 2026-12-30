@@ -1,11 +1,17 @@
 name: CI
 
+# A push runs only the quick jobs. Pull requests and runs started by hand run all jobs.
+# Before every release: start this workflow by hand on the branch while the release commit is its newest commit,
+# and publish only when that run is green.
 on:
     push:
         branches:
             - main
-            - '[0-9]+.[0-9]+'
+            - master
+            - ibexa6
+            - '[0-9]+.*'
     pull_request: ~
+    workflow_dispatch: ~
 
 jobs:
     cs-fix:
@@ -66,6 +72,7 @@ jobs:
               run: composer run-script --timeout=600 test
 
     integration-tests-postgres:
+        if: github.event_name != 'push'
         name: PostgreSQL integration tests
         needs: tests
         services:
@@ -114,6 +121,7 @@ jobs:
                     DATABASE: "pgsql://postgres:postgres@localhost:${{ job.services.postgres.ports[5432] }}/testdb"
 
     integration-tests-mysql:
+        if: github.event_name != 'push'
         name: MySQL integration tests
         needs: tests
         services:
@@ -163,6 +171,7 @@ jobs:
                 env:
                     DATABASE: "mysql://mysql:mysql@127.0.0.1:${{ job.services.mysql.ports[3306] }}/testdb"
     solr-integration:
+        if: github.event_name != 'push'
         name: "Solr integration tests"
         runs-on: ubuntu-22.04
         timeout-minutes: 10
