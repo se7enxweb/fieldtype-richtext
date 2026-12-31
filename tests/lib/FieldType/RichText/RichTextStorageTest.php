@@ -461,6 +461,32 @@ class RichTextStorageTest extends TestCase
 
     protected (Gateway & MockObject) | null $gatewayMock = null;
 
+    public function testStoreFieldDataPassesTheVersionNumberAsInteger(): void
+    {
+        $versionInfo = new VersionInfo(['versionNo' => '42', 'contentInfo' => new ContentInfo(['id' => 1])]);
+        $value = new FieldValue([
+            'data' => '<?xml version="1.0" encoding="UTF-8"?>'
+                . '<section xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" version="5.0-variant ezpublish-1.0">'
+                . '<para><link xlink:href="https://example.com/">Example</link></para></section>',
+        ]);
+        $gateway = $this->getGatewayMock();
+        $gateway->method('getUrlIdMap')->willReturn(['https://example.com/' => 7]);
+        $gateway->method('getContentIds')->willReturn([]);
+        $gateway
+            ->expects(self::once())
+            ->method('linkUrl')
+            ->with(7, 12, self::identicalTo(42));
+        $gateway
+            ->expects(self::once())
+            ->method('unlinkUrl')
+            ->with(12, self::identicalTo(42), self::anything());
+
+        $this->getPartlyMockedStorage($gateway)->storeFieldData(
+            $versionInfo,
+            new Field(['id' => 12, 'value' => $value])
+        );
+    }
+
     protected function getGatewayMock(): Gateway & MockObject
     {
         if (!isset($this->gatewayMock)) {
