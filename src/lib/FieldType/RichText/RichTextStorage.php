@@ -120,7 +120,7 @@ class RichTextStorage extends GatewayBasedStorage
                     $this->gateway->linkUrl(
                         (int)$urlIdMap[$url],
                         (int)$field->id,
-                        $versionInfo->versionNo
+                        (int)$versionInfo->versionNo
                     );
                     $urlLinkSet[$url] = true;
                 }
@@ -137,7 +137,7 @@ class RichTextStorage extends GatewayBasedStorage
 
         $this->gateway->unlinkUrl(
             (int)$field->id,
-            $versionInfo->versionNo,
+            (int)$versionInfo->versionNo,
             array_values($urlIdMap),
         );
 
