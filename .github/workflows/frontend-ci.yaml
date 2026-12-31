@@ -1,5 +1,7 @@
 name: Frontend build
 
+# Before every release: start this workflow by hand on the branch while the release commit is its newest commit,
+# and publish only when that run is green.
 on:
     push:
         paths:
@@ -11,7 +13,10 @@ on:
             - "**.tsx"
             - "**.scss"
         branches:
-            - '[0-9]+.[0-9]+'
+            - main
+            - master
+            - ibexa6
+            - '[0-9]+.*'
     pull_request:
         paths:
             - "**.cjs"
@@ -21,6 +26,7 @@ on:
             - "**.ts"
             - "**.tsx"
             - "**.scss"
+    workflow_dispatch: ~
 
 jobs:
     frontend-test:
