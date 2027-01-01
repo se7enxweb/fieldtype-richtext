@@ -6,8 +6,8 @@ class IbexaCustomTagSettingsCommand extends Command {
     refresh() {
         const modelElement = this.editor.model.document.selection.getSelectedElement();
         const isCustomTag = modelElement?.name === 'customTag';
-        const isEnabled =
-            isCustomTag && !!Object.keys(ibexa.richText.customTags[modelElement.getAttribute('customTagName')].attributes).length;
+        const tagConfig = isCustomTag ? ibexa.richText.customTags[modelElement.getAttribute('customTagName')] : null;
+        const isEnabled = !!Object.keys(tagConfig?.attributes ?? {}).length;
 
         this.isEnabled = isEnabled;
     }
