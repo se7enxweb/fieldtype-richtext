@@ -1,0 +1,24 @@
+name: Editor tests
+
+on:
+    push:
+        branches:
+            - main
+            - '[0-9]+.*'
+    pull_request: ~
+
+permissions:
+    contents: read
+
+jobs:
+    editor-tests:
+        name: Custom tags in the editor
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '24'
+            - run: node --test tests/js/custom-tags.test.mjs
