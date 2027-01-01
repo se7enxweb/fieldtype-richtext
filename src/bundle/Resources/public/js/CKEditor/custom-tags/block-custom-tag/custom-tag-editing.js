@@ -44,11 +44,12 @@ class IbexaCustomTagEditing extends Plugin {
                 });
                 const header = downcastWriter.createUIElement('div', { class: 'ibexa-custom-tag__header' }, function (domDocument) {
                     const domElement = this.toDomElement(domDocument);
-                    const customTagConfig = window.ibexa.richText.customTags[customTagName];
+                    // a tag can be in a text without being offered by the editor: it is shown with its name then
+                    const label = window.ibexa.richText.customTags[customTagName]?.label ?? customTagName;
 
                     domElement.innerHTML = `
-                        <div class="ibexa-custom-tag__header-title" data-cke-tooltip-text="${customTagConfig.label}">
-                            ${customTagConfig.label}
+                        <div class="ibexa-custom-tag__header-title" data-cke-tooltip-text="${escapeHTMLAttribute(label)}">
+                            ${escapeHTML(label)}
                         </div>
                     `;
 
@@ -109,11 +110,11 @@ class IbexaCustomTagEditing extends Plugin {
                     return;
                 }
 
-                const configElement = viewElement.getChild(1);
-                const configValuesIterator =
-                    configElement?.getAttribute('data-ezelement') === 'ezconfig' ? configElement.getChildren() : [];
+                // the values are the second part of a tag, or the first one of a tag without content
+                const configElement = [...viewElement.getChildren()].find((child) => child.getAttribute?.('data-ezelement') === 'ezconfig');
+                const configValuesIterator = configElement?.getChildren() ?? [];
                 const customTagName = viewElement.getAttribute('data-ezname');
-                const tagConfig = customTags[customTagName] ?? {};
+                const tagConfig = customTags[customTagName];
                 const values = {};
 
                 for (const configValue of configValuesIterator) {
@@ -122,9 +123,10 @@ class IbexaCustomTagEditing extends Plugin {
                     }
 
                     const configName = configValue.getAttribute('data-ezvalue-key');
-                    const configAttributes = tagConfig.attributes ?? {};
+                    const configAttributes = tagConfig?.attributes ?? {};
 
-                    if (!Object.prototype.hasOwnProperty.call(configAttributes, configName)) {
+                    // the values of a tag that is not offered stay as they are stored
+                    if (tagConfig && !Object.prototype.hasOwnProperty.call(configAttributes, configName)) {
                         continue;
                     }
 
