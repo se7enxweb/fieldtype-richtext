@@ -367,7 +367,20 @@
         </xsl:attribute>
       </xsl:if>
       <xsl:call-template name="ezattribute"/>
-      <xsl:apply-templates select="./docbook:para/node()" />
+      <xsl:choose>
+        <!-- An item with one paragraph is shown without the paragraph -->
+        <xsl:when test="count( docbook:para ) &lt; 2 and not( *[not( self::docbook:para or self::docbook:ezattribute )] )">
+          <xsl:apply-templates select="docbook:para/node()"/>
+        </xsl:when>
+        <!-- Also when only lists follow the paragraph -->
+        <xsl:when test="*[not( self::docbook:ezattribute )][1][self::docbook:para] and not( *[not( self::docbook:ezattribute )][position() &gt; 1][not( self::docbook:itemizedlist or self::docbook:orderedlist )] )">
+          <xsl:apply-templates select="docbook:para/node()"/>
+          <xsl:apply-templates select="docbook:itemizedlist | docbook:orderedlist"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:apply-templates select="*[not( self::docbook:ezattribute )]"/>
+        </xsl:otherwise>
+      </xsl:choose>
     </xsl:element>
   </xsl:template>
 

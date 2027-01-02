@@ -66,7 +66,7 @@ class IbexaCustomTagFormView extends View {
     setValues(values) {
         Object.entries(values).forEach(([name, value]) => {
             const attributeView = this.attributeViews[name];
-            const setValueMethod = this.setValueMethods[this.childrenData.attributes[name].type];
+            const setValueMethod = this.setValueMethods[this.childrenData.attributes[name]?.type];
 
             if (!attributeView || !setValueMethod) {
                 return;

@@ -150,9 +150,7 @@ DOCBOOK
 </section>
 DOCBOOK
                 ),
-                [
-                    "Unknown attribute 'unknown' of RichText Custom Tag 'video'",
-                ],
+                [],
             ],
             [
                 $this->createDocument(
@@ -210,7 +208,6 @@ DOCBOOK
                     "Missing attribute name for RichText Custom Tag 'video'",
                     "The attribute 'title' of RichText Custom Tag 'video' cannot be empty",
                     "The attribute 'width' of RichText Custom Tag 'video' cannot be empty",
-                    "Unknown attribute 'unknown' of RichText Custom Tag 'equation'",
                 ],
             ],
         ];

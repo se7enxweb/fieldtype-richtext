@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<section xmlns="http://ibexa.co/namespaces/ezpublish5/xhtml5">
+  <ul>
+    <li>
+      <template-output is-inline="false" name="callout" type="tag">
+        <param name="name">callout</param>
+        <param name="params">
+          <param name="title">A title</param>
+        </param>
+        <param name="content">
+          <section>
+            <p>Alone</p>
+          </section>
+        </param>
+      </template-output>
+    </li>
+    <li>
+      <p>Before</p>
+      <template-output is-inline="false" name="callout" type="tag">
+        <param name="name">callout</param>
+        <param name="params">
+          <param name="title">A title</param>
+        </param>
+        <param name="content">
+          <section>
+            <p>After text</p>
+          </section>
+        </param>
+      </template-output>
+    </li>
+  </ul>
+</section>

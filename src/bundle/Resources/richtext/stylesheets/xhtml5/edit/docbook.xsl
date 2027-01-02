@@ -423,7 +423,8 @@
       </xsl:if>
       <xsl:call-template name="ezattribute"/>
       <xsl:choose>
-        <xsl:when test="descendant::ezxhtml5:p">
+        <!-- An item with blocks of its own. Text that is followed by a list only belongs to one paragraph. -->
+        <xsl:when test="ezxhtml5:p or ezxhtml5:div or ezxhtml5:figure or ezxhtml5:table or ezxhtml5:pre or ezxhtml5:blockquote or ezxhtml5:h1 or ezxhtml5:h2 or ezxhtml5:h3 or ezxhtml5:h4 or ezxhtml5:h5 or ezxhtml5:h6">
           <xsl:apply-templates/>
         </xsl:when>
         <xsl:otherwise>
@@ -433,10 +434,13 @@
     </listitem>
   </xsl:template>
 
+  <!-- The editor writes the caption of a table behind it, the table takes it from there -->
+  <xsl:template match="ezxhtml5:figure[ezxhtml5:table]/ezxhtml5:figcaption"/>
+
   <xsl:template match="ezxhtml5:table">
     <xsl:variable name="tablename">
       <xsl:choose>
-        <xsl:when test="./ezxhtml5:caption">
+        <xsl:when test="./ezxhtml5:caption or normalize-space(translate(parent::ezxhtml5:figure/ezxhtml5:figcaption, '&#160;', ' ')) != ''">
           <xsl:value-of select="'table'"/>
         </xsl:when>
         <xsl:otherwise>
@@ -503,7 +507,7 @@
       </xsl:if>
       <xsl:if test="$tablename = 'table'">
         <caption>
-          <xsl:value-of select="./ezxhtml5:caption"/>
+          <xsl:value-of select="(./ezxhtml5:caption | parent::ezxhtml5:figure/ezxhtml5:figcaption)[1]"/>
         </caption>
       </xsl:if>
       <xsl:call-template name="ezattribute"/>
