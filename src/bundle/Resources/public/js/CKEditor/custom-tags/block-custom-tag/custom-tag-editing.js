@@ -30,7 +30,6 @@ class IbexaCustomTagEditing extends Plugin {
     }
 
     defineConverters() {
-        const { customTags } = window.ibexa.richText;
         const { conversion } = this.editor;
 
         conversion.for('editingDowncast').elementToElement({
@@ -114,7 +113,6 @@ class IbexaCustomTagEditing extends Plugin {
                 const configElement = [...viewElement.getChildren()].find((child) => child.getAttribute?.('data-ezelement') === 'ezconfig');
                 const configValuesIterator = configElement?.getChildren() ?? [];
                 const customTagName = viewElement.getAttribute('data-ezname');
-                const tagConfig = customTags[customTagName];
                 const values = {};
 
                 for (const configValue of configValuesIterator) {
@@ -122,14 +120,7 @@ class IbexaCustomTagEditing extends Plugin {
                         continue;
                     }
 
-                    const configName = configValue.getAttribute('data-ezvalue-key');
-                    const configAttributes = tagConfig?.attributes ?? {};
-
-                    // the values of a tag that is not offered stay as they are stored
-                    if (tagConfig && !Object.prototype.hasOwnProperty.call(configAttributes, configName)) {
-                        continue;
-                    }
-
+                    // every value stays as it is stored, also one that the settings do not define
                     const value = (configValue.getChild(0) && configValue.getChild(0).data) || null;
 
                     values[configValue.getAttribute('data-ezvalue-key')] = value;
