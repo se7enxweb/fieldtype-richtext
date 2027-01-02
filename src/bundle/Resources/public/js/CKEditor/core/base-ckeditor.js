@@ -259,12 +259,12 @@ const VIEWPORT_TOP_OFFSET_DISTRACTION_FREE_MODE = 0;
 
                 placeNode.textContent = place.words
                     ? Translator.trans(
-                          /* @Desc("Look at \"%name%\" near the words: %words%.") */ 'ckeditor.content_not_supported.place',
+                          /* @Desc("Look at '%name%' near the words: %words%.") */ 'ckeditor.content_not_supported.place',
                           { name: place.name, words: place.words },
                           'ck_editor',
                       )
                     : Translator.trans(
-                          /* @Desc("Look at \"%name%\".") */ 'ckeditor.content_not_supported.place_without_words',
+                          /* @Desc("Look at '%name%'.") */ 'ckeditor.content_not_supported.place_without_words',
                           { name: place.name },
                           'ck_editor',
                       );
