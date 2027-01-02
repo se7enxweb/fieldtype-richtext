@@ -104,9 +104,7 @@ final class CustomTemplateValidator implements ValidatorInterface
                             $errors[] = "Missing attribute name for RichText Custom Tag '{$tagName}'";
                             continue;
                         }
-                        if (!isset($tagAttributes[$attributeName])) {
-                            $errors[] = "Unknown attribute '{$attributeName}' of RichText Custom Tag '{$tagName}'";
-                        }
+                        // A value without a definition is no error: it stays in the text when a definition changes
 
                         // collect information about non-empty attributes
                         if (!empty($configElement->textContent)) {
