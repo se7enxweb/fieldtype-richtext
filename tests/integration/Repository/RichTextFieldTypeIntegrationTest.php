@@ -818,6 +818,31 @@ EOT;
         return $data;
     }
 
+    public function testValueOfCustomTagWithoutDefinitionIsKept(): void
+    {
+        $document = $this->createDocument(
+            __DIR__ . '/_fixtures/ibexa_richtext/custom_tags/valid/value_without_definition.xml'
+        );
+        $draft = $this->createContent(new RichTextValue($document));
+        $content = $this->getRepository()->getContentService()->loadContent(
+            $draft->id,
+            null,
+            $draft->getVersionInfo()->versionNo
+        );
+
+        $stored = $content->getFieldValue('data');
+        self::assertInstanceOf(RichTextValue::class, $stored);
+
+        $values = [];
+        foreach ($stored->xml->getElementsByTagName('ezvalue') as $value) {
+            $values[$value->getAttribute('key')] = $value->textContent;
+        }
+        self::assertSame(
+            ['title' => 'Test', 'width' => '640', 'autoplay' => 'false', 'unknown_attribute' => 'false'],
+            $values
+        );
+    }
+
     /**
      * @param string $xmlDocumentPath
      *
@@ -852,12 +877,8 @@ EOT;
                 "Validation of XML content failed:\nThe attribute 'processor' of RichText Custom Tag 'equation' cannot be empty",
             ],
             [
-                __DIR__ . '/_fixtures/ibexa_richtext/custom_tags/invalid/video.xml',
-                "Validation of XML content failed:\nUnknown attribute 'unknown_attribute' of RichText Custom Tag 'video'",
-            ],
-            [
                 __DIR__ . '/_fixtures/ibexa_richtext/custom_tags/invalid/nested.xml',
-                "Validation of XML content failed:\nUnknown attribute 'typo' of RichText Custom Tag 'equation'",
+                "Validation of XML content failed:\nThe attribute 'processor' of RichText Custom Tag 'equation' cannot be empty",
             ],
         ];
     }
