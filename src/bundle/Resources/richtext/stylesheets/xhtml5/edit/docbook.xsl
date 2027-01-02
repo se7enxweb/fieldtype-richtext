@@ -431,7 +431,8 @@
       </xsl:if>
       <xsl:call-template name="ezattribute"/>
       <xsl:choose>
-        <xsl:when test="descendant::ezxhtml5:p">
+        <!-- An item with blocks of its own. Text that is followed by a list only belongs to one paragraph. -->
+        <xsl:when test="ezxhtml5:p or ezxhtml5:div or ezxhtml5:figure or ezxhtml5:table or ezxhtml5:pre or ezxhtml5:blockquote or ezxhtml5:h1 or ezxhtml5:h2 or ezxhtml5:h3 or ezxhtml5:h4 or ezxhtml5:h5 or ezxhtml5:h6">
           <xsl:apply-templates/>
         </xsl:when>
         <xsl:otherwise>

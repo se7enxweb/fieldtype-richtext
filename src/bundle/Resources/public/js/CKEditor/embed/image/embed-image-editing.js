@@ -153,6 +153,7 @@ class IbexaEmbedImageEditing extends Plugin {
         schema.register('embedImage', {
             isObject: true,
             allowWhere: '$block',
+            allowAttributesOf: '$blockObject',
             allowAttributes: allowedAttributes,
         });
     }
