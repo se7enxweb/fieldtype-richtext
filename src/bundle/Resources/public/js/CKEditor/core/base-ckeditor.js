@@ -34,6 +34,7 @@ import SpecialCharactersEssentials from '@ckeditor/ckeditor5-special-characters/
 import ContextualBalloon from '@ckeditor/ckeditor5-ui/src/panel/balloon/contextualballoon';
 import IbexaTable from '../table/table';
 
+const { Translator } = window;
 const VIEWPORT_TOP_OFFSET = 102;
 const VIEWPORT_TOP_OFFSET_DISTRACTION_FREE_MODE = 0;
 
@@ -138,15 +139,17 @@ const VIEWPORT_TOP_OFFSET_DISTRACTION_FREE_MODE = 0;
                 counts[key] = (counts[key] ?? 0) + 1;
                 places[key] ??= this.describePlace(element);
             });
-            copy.querySelectorAll('[data-ezelement^="eztemplate"] > [data-ezelement="ezconfig"] > [data-ezelement="ezvalue"]').forEach((element) => {
-                const { ezname = '' } = element.parentNode.parentNode.dataset;
-                const key = ['value', ezname, element.dataset.ezvalueKey].join(' ');
+            copy.querySelectorAll('[data-ezelement^="eztemplate"] > [data-ezelement="ezconfig"] > [data-ezelement="ezvalue"]').forEach(
+                (element) => {
+                    const { ezname = '' } = element.parentNode.parentNode.dataset;
+                    const key = ['value', ezname, element.dataset.ezvalueKey].join(' ');
 
-                if (element.textContent !== '') {
-                    counts[key] = (counts[key] ?? 0) + 1;
-                    places[key] ??= this.describePlace(element.parentNode.parentNode);
-                }
-            });
+                    if (element.textContent !== '') {
+                        counts[key] = (counts[key] ?? 0) + 1;
+                        places[key] ??= this.describePlace(element.parentNode.parentNode);
+                    }
+                },
+            );
             // The editor writes the caption behind the table
             copy.querySelectorAll('caption, figcaption').forEach((element) => {
                 const key = ['caption', element.textContent.replace(/\s+/g, '')].join(' ');
