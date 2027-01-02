@@ -45,6 +45,7 @@ class IbexaEmbedContentEditing extends Plugin {
         schema.register('embed', {
             isObject: true,
             allowWhere: '$block',
+            allowAttributesOf: '$blockObject',
             allowAttributes: ['contentId', 'contentName', 'locationId', 'languageCodes'],
         });
     }

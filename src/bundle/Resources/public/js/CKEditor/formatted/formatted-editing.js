@@ -29,6 +29,7 @@ class IbexaFormattedEditing extends Plugin {
         schema.register('formatted', {
             isBlock: true,
             allowIn: '$root',
+            allowAttributesOf: '$listItem',
             allowChildren: '$text',
         });
 

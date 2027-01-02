@@ -26,8 +26,9 @@ const load = (file, customTags) => {
         }
     };
 
-    return new Function('window', 'Plugin', 'Command', 'Widget', 'Element', 'toWidget', 'toWidgetEditable', source)(
+    return new Function('window', 'Plugin', 'Command', 'View', 'Widget', 'Element', 'toWidget', 'toWidgetEditable', source)(
         window,
+        Base,
         Base,
         Base,
         class {},
@@ -113,15 +114,28 @@ test('a tag the editor does not offer keeps its values', () => {
     assert.deepEqual(result, { customTagName: 'other', values: { author: 'A person', level: 'high' } });
 });
 
-test('a tag the editor offers keeps the values of its settings only', () => {
+test('a tag the editor offers keeps a value that its settings do not define', () => {
     const result = read(block, known, 'note', [content(), values({ level: 'high', removed: 'yes' })]);
 
-    assert.deepEqual(result.values, { level: 'high' });
+    assert.deepEqual(result.values, { level: 'high', removed: 'yes' });
 });
 
 test('a tag without content keeps its values', () => {
     assert.deepEqual(read(block, known, 'note', [values({ level: 'high' })]).values, { level: 'high' });
     assert.deepEqual(read(inline, known, 'note', [values({ level: 'high' })]).values, { level: 'high' });
+});
+
+test('the form of a tag ignores a value that its settings do not define', () => {
+    const Form = load('ui/custom-tag-form-view.js', known);
+    const form = Object.create(Form.prototype);
+    const set = [];
+
+    form.attributeViews = { level: {} };
+    form.childrenData = { attributes: known.note.attributes };
+    form.setValueMethods = { string: (view, value) => set.push(value) };
+    form.setValues({ level: 'high', removed: 'yes' });
+
+    assert.deepEqual(set, ['high']);
 });
 
 test('an inline tag the editor does not offer keeps its values', () => {

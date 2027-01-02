@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xmlns="http://ibexa.co/namespaces/ezpublish5/xhtml5">
+  <ul>
+    <li>One paragraph</li>
+    <li>
+      <p>First</p>
+      <p>Second</p>
+    </li>
+    <li>
+      <p>Before</p>
+      <blockquote>
+        <p>Quote</p>
+      </blockquote>
+    </li>
+  </ul>
+  <ol>
+    <li>
+      <table>
+        <tbody>
+          <tr>
+            <td>Cell</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>After</p>
+    </li>
+    <li>Outer<ul><li>Inner</li></ul></li>
+  </ol>
+</section>
