@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xmlns="http://ibexa.co/namespaces/ezpublish5/xhtml5/edit">
+  <ul>
+    <li>
+      <div data-ezelement="eztemplate" data-ezname="callout">
+        <div data-ezelement="ezcontent">
+          <p>Alone</p>
+        </div>
+        <span data-ezelement="ezconfig">
+          <span data-ezelement="ezvalue" data-ezvalue-key="title">A title</span>
+        </span>
+      </div>
+    </li>
+    <li>
+      <p>Before</p>
+      <div data-ezelement="eztemplate" data-ezname="callout">
+        <div data-ezelement="ezcontent">
+          <p>After text</p>
+        </div>
+        <span data-ezelement="ezconfig">
+          <span data-ezelement="ezvalue" data-ezvalue-key="title">A title</span>
+        </span>
+      </div>
+    </li>
+  </ul>
+</section>
