@@ -23,6 +23,7 @@ import {
     Heading,
     ListProperties,
     Table,
+    TableCaption,
     TableToolbar,
     Bold,
     Italic,
@@ -152,7 +153,7 @@ const VIEWPORT_TOP_OFFSET_DISTRACTION_FREE_MODE = 0;
         }
 
         /**
-         * Counts the tags with their values, the embeds and other blocks of a text, separately for those in
+         * Counts the tags with their values, the embeds, captions and other blocks of a text, separately for those in
          * list items, and collects its words. Custom styles do not count as tags.
          */
         describeContent(root) {
@@ -179,6 +180,13 @@ const VIEWPORT_TOP_OFFSET_DISTRACTION_FREE_MODE = 0;
                     counts[key] = (counts[key] ?? 0) + 1;
                     places[key] ??= this.describePlace(element.parentNode.parentNode);
                 }
+            });
+            // The editor writes the caption behind the table
+            copy.querySelectorAll('caption, figcaption').forEach((element) => {
+                const key = ['caption', element.textContent.replace(/\s+/g, '')].join(' ');
+
+                counts[key] = (counts[key] ?? 0) + 1;
+                element.remove();
             });
             copy.querySelectorAll('[data-ezelement="ezconfig"], [data-ezelement="ezlink"]').forEach((element) => element.remove());
             // The stylesheet puts this word into an inline embed for the editor only
@@ -349,6 +357,7 @@ const VIEWPORT_TOP_OFFSET_DISTRACTION_FREE_MODE = 0;
                     Alignment,
                     ListProperties,
                     Table,
+                    TableCaption,
                     TableToolbar,
                     Bold,
                     Italic,
@@ -421,7 +430,7 @@ const VIEWPORT_TOP_OFFSET_DISTRACTION_FREE_MODE = 0;
                     ],
                 },
                 table: {
-                    contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'],
+                    contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells', 'toggleTableCaption'],
                 },
                 translations: CKEDITOR_TRANSLATIONS,
                 language: {
